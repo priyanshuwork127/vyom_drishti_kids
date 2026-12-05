@@ -1,0 +1,130 @@
+.sat-info-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.65rem;
+  border-radius: var(--radius-card);
+  background: var(--surface-glass);
+  border: 1.5px solid var(--border-glass);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  min-width: 0;
+}
+
+.sat-info-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.sat-info-type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  color: #7dd3fc;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.sat-info-dataset-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  color: #e9d5ff;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.sat-info-title {
+  font-size: clamp(1.55rem, 2.7vw, 2.05rem);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.sat-info-desc {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin-bottom: 1.2rem;
+}
+
+.sat-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.sat-metric-box {
+  padding: 0.85rem 0.9rem;
+  border-radius: 18px;
+  background: rgba(10, 15, 45, 0.68);
+  border: 1px solid rgba(148, 179, 255, 0.18);
+  min-width: 0;
+}
+
+.sat-metric-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+
+.sat-metric-value {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sat-purpose-box {
+  padding: 1.05rem 1.15rem;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.14) 0%, rgba(168, 85, 247, 0.14) 100%);
+  border: 1px solid rgba(103, 232, 249, 0.32);
+}
+
+.sat-purpose-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fde047;
+  margin-bottom: 0.4rem;
+}
+
+.sat-purpose-text {
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: #e2e8f0;
+}
+
+@media (max-width: 680px) {
+  .sat-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sat-info-card {
+    padding: 1.25rem;
+  }
+}

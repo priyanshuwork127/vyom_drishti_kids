@@ -1,0 +1,210 @@
+export const BRAND = {
+  name: 'Vyom Drishti',
+  tagline: 'Your Space. Your Experiments.',
+  footerTagline: 'Explore • Experiment • Discover Space.',
+};
+
+export const EXPLORER_PROFILE = {
+  greeting: 'Hi, Space Explorer!',
+  rank: 'Star Cadet',
+  badgeCount: 3,
+};
+
+export const NAV_LINKS = [
+  {
+    id: 'home',
+    label: 'Home',
+    path: '/',
+    sectionId: 'hero',
+    iconName: 'home',
+  },
+  {
+    id: 'planet-lab',
+    label: 'Planet Lab',
+    path: '/planet-lab',
+    sectionId: 'labs',
+    labId: 'planet-lab',
+    iconName: 'globe',
+  },
+  {
+    id: 'satellite-lab',
+    label: 'Satellite Lab',
+    path: '/satellite-lab',
+    sectionId: 'labs',
+    labId: 'satellite-lab',
+    iconName: 'satellite',
+  },
+  {
+    id: 'experiments',
+    label: 'Experiments',
+    path: '/experiments',
+    sectionId: 'labs',
+    labId: 'space-experiments',
+    iconName: 'flask',
+  },
+  {
+    id: 'learn',
+    label: 'Learn',
+    path: '/learn',
+    sectionId: 'labs',
+    labId: 'discover-space',
+    iconName: 'book',
+  },
+];
+
+export const LABS_DATA = [
+  {
+    id: 'planet-lab',
+    title: 'Planet Lab',
+    description: 'Explore planets and discover their secrets.',
+    buttonLabel: 'Open Planet Lab',
+    path: '/planet-lab',
+    illustration: 'planet',
+    theme: 'amber',
+    previewFact: 'Did you know? A day on Venus is longer than a whole year on Venus!',
+    previewActivities: [
+      'Spin colorful 3D-style planets and peek inside their layers',
+      'Compare planet sizes with Earth and the Moon',
+      'Learn fun weather secrets of Mars, Jupiter, and Saturn',
+    ],
+  },
+  {
+    id: 'satellite-lab',
+    title: 'Satellite Lab',
+    description: 'Watch satellites travel around Earth.',
+    buttonLabel: 'Open Satellite Lab',
+    path: '/satellite-lab',
+    illustration: 'satellite',
+    theme: 'blue',
+    previewFact: 'Satellites zoom around Earth faster than a race car so they stay up in space!',
+    previewActivities: [
+      'Follow friendly satellites as they loop around Earth',
+      'Discover how weather and space-photo satellites help us',
+      'Tap a satellite to see what job it does in the sky',
+    ],
+  },
+  {
+    id: 'space-experiments',
+    title: 'Space Experiments',
+    description: 'Try your own space experiments.',
+    buttonLabel: 'Start Experimenting',
+    path: '/experiments',
+    illustration: 'experiments',
+    theme: 'mint',
+    previewFact: 'Without Earth’s strong gravity, water droplets float like shiny bubbles in mid-air!',
+    previewActivities: [
+      'Test how high you can jump on the Moon vs. Mars',
+      'Mix safe virtual rocket fuels and watch a launch',
+      'Change planet gravity and see objects bounce',
+    ],
+  },
+  {
+    id: 'discover-space',
+    title: 'Discover Space',
+    description: 'Learn about stars, galaxies and the universe.',
+    buttonLabel: 'Discover More',
+    path: '/learn',
+    illustration: 'discover',
+    theme: 'purple',
+    previewFact: 'There are more stars in our universe than grains of sand on every beach on Earth!',
+    previewActivities: [
+      'Read bite-sized space stories made for young explorers',
+      'Spot glowing constellations and colorful nebulas',
+      'Take quick picture quizzes to test your space smarts',
+    ],
+  },
+];
+
+export const MISSIONS_DATA = [
+  {
+    id: 'mission-solar-tour',
+    title: 'Solar System Road Trip',
+    labName: 'Planet Lab',
+    description: 'Visit the rocky planets and giant gas worlds to uncover 4 cosmic clues.',
+    completedSteps: 3,
+    totalSteps: 4,
+    progressPercent: 75,
+    reward: 'Planet Explorer Badge',
+    theme: 'amber',
+    steps: [
+      { label: 'Meet blazing Mercury & cloudy Venus', done: true },
+      { label: 'Check out Earth’s glowing blue oceans', done: true },
+      { label: 'Spot the dusty red canyons on Mars', done: true },
+      { label: 'Count Saturn’s icy rings', done: false },
+    ],
+  },
+  {
+    id: 'mission-sky-watchers',
+    title: 'Sky Watchers Adventure',
+    labName: 'Satellite Lab',
+    description: 'Find out how Earth’s space helpers capture cloud pictures and guide ships.',
+    completedSteps: 2,
+    totalSteps: 5,
+    progressPercent: 40,
+    reward: 'Satellite Tracker Badge',
+    theme: 'blue',
+    steps: [
+      { label: 'Launch a friendly weather watcher', done: true },
+      { label: 'Check how solar wings catch sunlight', done: true },
+      { label: 'Follow an Earth-mapping orbit path', done: false },
+      { label: 'Match 3 space signals to Earth', done: false },
+      { label: 'Complete the Sky Watcher quiz', done: false },
+    ],
+  },
+  {
+    id: 'mission-gravity-bounce',
+    title: 'Moon Bounce Challenge',
+    labName: 'Space Experiments',
+    description: 'Test gravity on the Moon and see why astronauts hop like kangaroos!',
+    completedSteps: 3,
+    totalSteps: 3,
+    progressPercent: 100,
+    reward: 'Space Scientist Badge',
+    theme: 'coral',
+    steps: [
+      { label: 'Test a jump on Earth', done: true },
+      { label: 'Switch gravity to Moon mode', done: true },
+      { label: 'Record your highest space hop', done: true },
+    ],
+  },
+];
+
+export const BADGES_DATA = [
+  {
+    id: 'planet-explorer',
+    title: 'Planet Explorer',
+    subtitle: 'Discovered 3 neighboring planets',
+    status: 'Earned',
+    earned: true,
+    theme: 'amber',
+    iconType: 'planet',
+  },
+  {
+    id: 'satellite-tracker',
+    title: 'Satellite Tracker',
+    subtitle: 'Followed satellites orbiting Earth',
+    status: 'Earned',
+    earned: true,
+    theme: 'blue',
+    iconType: 'satellite',
+  },
+  {
+    id: 'space-scientist',
+    title: 'Space Scientist',
+    subtitle: 'Completed the Moon Bounce lab',
+    status: 'Earned',
+    earned: true,
+    theme: 'coral',
+    iconType: 'flask',
+  },
+  {
+    id: 'galaxy-reader',
+    title: 'Galaxy Reader',
+    subtitle: 'Finish 2 Discover Space stories',
+    status: 'Next Goal',
+    earned: false,
+    theme: 'purple',
+    iconType: 'star',
+  },
+];
+

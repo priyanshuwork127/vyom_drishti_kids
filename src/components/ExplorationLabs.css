@@ -1,0 +1,198 @@
+.labs-section {
+  padding: 3rem 0 3.5rem;
+}
+
+.labs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.lab-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.65rem 1.75rem;
+  border-radius: var(--radius-card);
+  text-align: left;
+  border: 2px solid transparent;
+  overflow: hidden;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.lab-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.14), transparent 58%);
+  pointer-events: none;
+}
+
+.lab-card:hover {
+  transform: translateY(-5px);
+}
+
+.lab-card--amber {
+  background: linear-gradient(135deg, rgba(251, 146, 60, 0.32) 0%, rgba(217, 119, 6, 0.24) 48%, rgba(22, 26, 68, 0.92) 100%);
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow: 0 16px 36px rgba(245, 158, 11, 0.2), inset 0 1px 0 rgba(254, 240, 138, 0.35);
+}
+
+.lab-card--amber:hover {
+  border-color: #fde047;
+  box-shadow: 0 20px 44px rgba(245, 158, 11, 0.34);
+}
+
+.lab-card--blue {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.3) 0%, rgba(37, 99, 235, 0.26) 50%, rgba(19, 26, 72, 0.92) 100%);
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 16px 36px rgba(59, 130, 246, 0.22), inset 0 1px 0 rgba(186, 230, 253, 0.35);
+}
+
+.lab-card--blue:hover {
+  border-color: #67e8f9;
+  box-shadow: 0 20px 44px rgba(56, 189, 248, 0.36);
+}
+
+.lab-card--mint {
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.3) 0%, rgba(16, 185, 129, 0.24) 50%, rgba(17, 29, 68, 0.92) 100%);
+  border-color: rgba(45, 212, 191, 0.65);
+  box-shadow: 0 16px 36px rgba(20, 184, 166, 0.2), inset 0 1px 0 rgba(153, 246, 228, 0.35);
+}
+
+.lab-card--mint:hover {
+  border-color: #5eead4;
+  box-shadow: 0 20px 44px rgba(45, 212, 191, 0.34);
+}
+
+.lab-card--purple {
+  background: linear-gradient(135deg, rgba(192, 132, 252, 0.32) 0%, rgba(126, 34, 206, 0.28) 50%, rgba(22, 20, 68, 0.92) 100%);
+  border-color: rgba(192, 132, 252, 0.65);
+  box-shadow: 0 16px 36px rgba(168, 85, 247, 0.22), inset 0 1px 0 rgba(233, 213, 255, 0.35);
+}
+
+.lab-card--purple:hover {
+  border-color: #d8b4fe;
+  box-shadow: 0 20px 44px rgba(168, 85, 247, 0.36);
+}
+
+.lab-card-left {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.lab-illustration-wrap {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(9, 13, 40, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: transform 0.25s ease;
+}
+
+.lab-card:hover .lab-illustration-wrap {
+  transform: scale(1.06) rotate(-2deg);
+}
+
+.lab-text {
+  min-width: 0;
+}
+
+.lab-title {
+  font-size: clamp(1.32rem, 2.2vw, 1.65rem);
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.4rem;
+}
+
+.lab-description {
+  font-size: 1rem;
+  line-height: 1.48;
+  color: #e2e8f0;
+  margin-bottom: 0.9rem;
+}
+
+.lab-action-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: #ffffff;
+  color: #16163f;
+  font-size: 0.9rem;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(7, 11, 36, 0.28);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.lab-card--amber .lab-action-btn {
+  color: #b45309;
+}
+
+.lab-card--blue .lab-action-btn {
+  color: #0369a1;
+}
+
+.lab-card--mint .lab-action-btn {
+  color: #0f766e;
+}
+
+.lab-card--purple .lab-action-btn {
+  color: #7e22ce;
+}
+
+.lab-action-btn:hover {
+  transform: translateX(3px);
+  background: #fef9c3;
+}
+
+@media (max-width: 960px) {
+  .lab-card {
+    padding: 1.35rem;
+  }
+
+  .lab-illustration-wrap {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+@media (max-width: 768px) {
+  .labs-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 540px) {
+  .lab-card {
+    padding: 1.35rem 1.2rem;
+    border-radius: 22px;
+  }
+
+  .lab-card-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
+  .lab-illustration-wrap {
+    width: 82px;
+    height: 82px;
+  }
+}
+

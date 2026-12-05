@@ -1,0 +1,61 @@
+.planet-art-root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.planet-sphere-wrap {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    inset -18px -16px 32px rgba(5, 8, 28, 0.65),
+    inset 10px 10px 22px rgba(255, 255, 255, 0.25);
+  z-index: 2;
+}
+
+.planet-surface-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  will-change: transform;
+}
+
+.planet-surface-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.planet-sphere-shading {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 35%, transparent 62%),
+    radial-gradient(circle at 72% 72%, rgba(4, 7, 26, 0.62) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.planet-ring-back,
+.planet-ring-front {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.planet-ring-back {
+  z-index: 1;
+}
+
+.planet-ring-front {
+  z-index: 4;
+}

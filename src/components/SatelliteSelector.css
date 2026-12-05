@@ -1,0 +1,94 @@
+.sat-selector-section {
+  margin-bottom: 1.85rem;
+}
+
+.sat-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.sat-selector-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-width: 0;
+  padding: 1.15rem;
+  border-radius: 22px;
+  border: 1.5px solid rgba(148, 179, 255, 0.22);
+  background: var(--surface-glass);
+  color: var(--text-primary);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.sat-selector-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(103, 232, 249, 0.65);
+  background: rgba(24, 34, 88, 0.88);
+}
+
+.sat-selector-card.is-selected {
+  border-color: var(--cyan);
+  background: linear-gradient(155deg, rgba(56, 189, 248, 0.22) 0%, rgba(20, 29, 78, 0.94) 100%);
+  box-shadow: 0 12px 28px rgba(34, 211, 238, 0.24);
+}
+
+.sat-selector-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.sat-selector-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(9, 13, 40, 0.58);
+  border: 1px solid rgba(148, 179, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.sat-selector-type {
+  padding: 0.24rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.34);
+  color: #a5f3fc;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sat-selector-name {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.35rem;
+  line-height: 1.2;
+}
+
+.sat-selector-desc {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .sat-selector-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .sat-selector-grid {
+    grid-template-columns: 1fr;
+  }
+}
