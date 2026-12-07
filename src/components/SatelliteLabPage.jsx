@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Satellite } from 'lucide-react';
+import { ArrowLeft, Rocket, Satellite } from 'lucide-react';
 import {
   fetchSatellites,
   getInitialSatellites,
@@ -11,7 +11,11 @@ import SatelliteInfoPanel from './SatelliteInfoPanel';
 import SatelliteMovementChart from './SatelliteMovementChart';
 import './SatelliteLabPage.css';
 
-export default function SatelliteLabPage({ onBackToHome }) {
+export default function SatelliteLabPage({
+  onBackToHome,
+  onOpenRocketBuilder,
+  onOpenRocketLaunch,
+}) {
   const [satellites, setSatellites] = useState(getInitialSatellites);
   const [selectedSatelliteId, setSelectedSatelliteId] = useState('iss');
 
@@ -60,9 +64,29 @@ export default function SatelliteLabPage({ onBackToHome }) {
             <span>Back to Home</span>
           </button>
 
-          <div className="sat-lab-badge">
-            <Satellite size={15} aria-hidden="true" />
-            <span>Satellite Lab • Simulated Orbits</span>
+          <div className="sat-lab-topbar-right">
+            <button
+              type="button"
+              className="btn-open-rocket-builder"
+              onClick={onOpenRocketBuilder}
+            >
+              <Rocket size={15} aria-hidden="true" />
+              <span>Rocket Builder</span>
+            </button>
+
+            <button
+              type="button"
+              className="btn-open-rocket-launch"
+              onClick={onOpenRocketLaunch}
+            >
+              <Rocket size={15} aria-hidden="true" />
+              <span>Launch Simulator</span>
+            </button>
+
+            <div className="sat-lab-badge">
+              <Satellite size={15} aria-hidden="true" />
+              <span>Satellite Lab • Simulated Orbits</span>
+            </div>
           </div>
         </div>
 

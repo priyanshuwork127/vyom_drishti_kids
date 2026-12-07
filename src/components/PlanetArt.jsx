@@ -98,6 +98,25 @@ function PlanetTexturePattern({ planetId, visual }) {
       );
     }
 
+    if (visual.isCustom || String(planetId).startsWith('custom-')) {
+      return (
+        <g transform={`translate(${offsetX}, 0)`}>
+          <path
+            d="M0 24 Q25 16 50 24 T100 24 L100 35 Q75 27 50 35 T0 35 Z"
+            fill={highlightColor}
+            fillOpacity="0.42"
+          />
+          <path
+            d="M0 54 Q25 63 50 54 T100 54 L100 68 Q75 76 50 68 T0 68 Z"
+            fill={bandColor}
+            fillOpacity="0.45"
+          />
+          <circle cx="28" cy="40" r="6" fill={highlightColor} fillOpacity="0.32" />
+          <circle cx="72" cy="76" r="7" fill={bandColor} fillOpacity="0.38" />
+        </g>
+      );
+    }
+
     return (
       <g transform={`translate(${offsetX}, 0)`}>
         <rect x="0" y="20" width="100" height="9" fill={highlightColor} fillOpacity="0.32" />

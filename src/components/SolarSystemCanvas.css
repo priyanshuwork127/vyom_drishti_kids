@@ -1,0 +1,121 @@
+.solar-canvas-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem;
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.12) 0%, transparent 62%),
+    linear-gradient(155deg, rgba(16, 23, 66, 0.92) 0%, rgba(9, 13, 40, 0.96) 100%);
+  border: 1.5px solid rgba(103, 232, 249, 0.3);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.solar-canvas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.8rem;
+}
+
+.solar-scale-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.34rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  color: #fef08a;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.solar-time-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  color: #a5f3fc;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.solar-canvas-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 620px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 179, 255, 0.22);
+  background: #060920;
+}
+
+.solar-system-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.solar-canvas-footer {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.solar-quick-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.solar-body-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.72rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(148, 179, 255, 0.24);
+  background: rgba(18, 25, 68, 0.78);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.solar-body-chip:hover {
+  border-color: var(--cyan);
+  color: #ffffff;
+}
+
+.solar-body-chip.is-selected {
+  border-color: var(--yellow);
+  background: rgba(250, 204, 21, 0.18);
+  color: #fef08a;
+}
+
+.solar-body-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+@media (max-width: 540px) {
+  .solar-canvas-card {
+    padding: 1rem;
+  }
+}
+

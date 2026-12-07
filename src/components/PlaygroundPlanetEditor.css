@@ -1,0 +1,171 @@
+.editor-card {
+  padding: 1.35rem;
+  border-radius: var(--radius-card);
+  background: var(--surface-glass);
+  border: 1.5px solid var(--border-glass);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  min-width: 0;
+}
+
+.editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.editor-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.72rem;
+  border-radius: var(--radius-pill);
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(192, 132, 252, 0.36);
+  color: #e9d5ff;
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 0.35rem;
+}
+
+.editor-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.editor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.editor-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.editor-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  min-width: 0;
+}
+
+.editor-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.editor-unit {
+  color: var(--cyan);
+  font-size: 0.72rem;
+}
+
+.editor-input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  border: 1.5px solid rgba(148, 179, 255, 0.26);
+  background: rgba(8, 12, 38, 0.85);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.editor-input:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.editor-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.18rem;
+}
+
+.editor-chip-btn {
+  padding: 0.22rem 0.58rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(103, 232, 249, 0.36);
+  background: rgba(34, 211, 238, 0.12);
+  color: #a5f3fc;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.editor-chip-btn:hover {
+  background: rgba(34, 211, 238, 0.25);
+}
+
+.editor-error {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fda4af;
+}
+
+.editor-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.68rem 1.25rem;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: linear-gradient(135deg, #fde047 0%, #fb923c 100%);
+  color: #16123a;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(251, 146, 60, 0.28);
+}
+
+.editor-submit-btn:hover {
+  transform: translateY(-1px);
+}
+
+.editor-card .color-swatches-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.editor-card .color-swatch-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  padding: 0;
+}
+
+.editor-card .color-swatch-btn.is-active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px var(--yellow);
+}
+
+.editor-card .color-picker-input {
+  width: 34px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 540px) {
+  .editor-two-col {
+    grid-template-columns: 1fr;
+  }
+}

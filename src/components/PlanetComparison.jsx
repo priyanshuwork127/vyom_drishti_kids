@@ -52,13 +52,17 @@ export default function PlanetComparison({
   const planetA = planets.find((p) => p.id === planetAId) || planets[2];
   const planetB = planets.find((p) => p.id === planetBId) || planets[4];
 
+  const maxDiameterKm = Math.max(
+    MAX_PLANET_DIAMETER_KM,
+    ...planets.map((p) => p.metrics.diameterKm)
+  );
   const widthPercentA = Math.max(
     4,
-    Math.round((planetA.metrics.diameterKm / MAX_PLANET_DIAMETER_KM) * 1000) / 10
+    Math.round((planetA.metrics.diameterKm / maxDiameterKm) * 1000) / 10
   );
   const widthPercentB = Math.max(
     4,
-    Math.round((planetB.metrics.diameterKm / MAX_PLANET_DIAMETER_KM) * 1000) / 10
+    Math.round((planetB.metrics.diameterKm / maxDiameterKm) * 1000) / 10
   );
 
   const insights = buildInsights(planetA, planetB);
@@ -97,7 +101,7 @@ export default function PlanetComparison({
           >
             {planets.map((planet) => (
               <option key={planet.id} value={planet.id}>
-                #{planet.order} {planet.name}
+                {planet.isCustom ? '★' : `#${planet.order}`} {planet.name}
               </option>
             ))}
           </select>
@@ -125,7 +129,7 @@ export default function PlanetComparison({
           >
             {planets.map((planet) => (
               <option key={planet.id} value={planet.id}>
-                #{planet.order} {planet.name}
+                {planet.isCustom ? '★' : `#${planet.order}`} {planet.name}
               </option>
             ))}
           </select>
@@ -182,7 +186,7 @@ export default function PlanetComparison({
               <div>
                 <h3 className="compare-planet-name">{planet.name}</h3>
                 <span className="compare-planet-type">
-                  #{planet.order} • {planet.type} • Illustrative icon
+                  {planet.isCustom ? '★ Custom' : `#${planet.order}`} • {planet.type} • Illustrative icon
                 </span>
               </div>
             </div>

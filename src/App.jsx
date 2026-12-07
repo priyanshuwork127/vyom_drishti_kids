@@ -9,6 +9,9 @@ import Footer from './components/Footer';
 import LabPreviewModal from './components/LabPreviewModal';
 import PlanetLabPage from './components/PlanetLabPage';
 import SatelliteLabPage from './components/SatelliteLabPage';
+import SolarSystemPlayground from './pages/SolarSystemPlayground';
+import RocketBuilderPage from './pages/RocketBuilderPage';
+import RocketLaunchPage from './pages/RocketLaunchPage';
 import './App.css';
 
 function scrollToSection(sectionId) {
@@ -51,6 +54,27 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openSolarPlayground = () => {
+    setSelectedLab(null);
+    setCurrentPage('solar-playground');
+    setActiveNavId('planet-lab');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openRocketBuilder = () => {
+    setSelectedLab(null);
+    setCurrentPage('rocket-builder');
+    setActiveNavId('satellite-lab');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openRocketLaunch = () => {
+    setSelectedLab(null);
+    setCurrentPage('rocket-launch');
+    setActiveNavId('satellite-lab');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleNavigate = (item) => {
     if (item.id === 'home') {
       goHome();
@@ -64,6 +88,11 @@ export default function App() {
 
     if (item.id === 'satellite-lab') {
       openSatelliteLab();
+      return;
+    }
+
+    if (item.id === 'rocket-launch') {
+      openRocketLaunch();
       return;
     }
 
@@ -100,9 +129,11 @@ export default function App() {
   const handleCloseModal = () => {
     setSelectedLab(null);
     setActiveNavId(
-      currentPage === 'planet-lab' || currentPage === 'satellite-lab'
-        ? currentPage
-        : 'home'
+      currentPage === 'planet-lab' || currentPage === 'solar-playground'
+        ? 'planet-lab'
+        : currentPage === 'satellite-lab' || currentPage === 'rocket-builder' || currentPage === 'rocket-launch'
+          ? 'satellite-lab'
+          : 'home'
     );
   };
 
@@ -138,9 +169,33 @@ export default function App() {
 
       <main id="main-content" className="main-content" tabIndex={-1}>
         {currentPage === 'planet-lab' ? (
-          <PlanetLabPage onBackToHome={() => goHome()} />
+          <PlanetLabPage
+            onBackToHome={() => goHome()}
+            onOpenSolarPlayground={openSolarPlayground}
+          />
+        ) : currentPage === 'solar-playground' ? (
+          <SolarSystemPlayground
+            onBackToHome={() => goHome()}
+            onBackToPlanetLab={openPlanetLab}
+          />
         ) : currentPage === 'satellite-lab' ? (
-          <SatelliteLabPage onBackToHome={() => goHome()} />
+          <SatelliteLabPage
+            onBackToHome={() => goHome()}
+            onOpenRocketBuilder={openRocketBuilder}
+            onOpenRocketLaunch={openRocketLaunch}
+          />
+        ) : currentPage === 'rocket-builder' ? (
+          <RocketBuilderPage
+            onBackToHome={() => goHome()}
+            onBackToSatelliteLab={openSatelliteLab}
+            onOpenRocketLaunch={openRocketLaunch}
+          />
+        ) : currentPage === 'rocket-launch' ? (
+          <RocketLaunchPage
+            onBackToHome={() => goHome()}
+            onBackToSatelliteLab={openSatelliteLab}
+            onOpenRocketBuilder={openRocketBuilder}
+          />
         ) : (
           <>
             <HeroSection

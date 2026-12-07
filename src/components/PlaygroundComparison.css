@@ -1,0 +1,135 @@
+.pg-compare-section {
+  margin-top: 2rem;
+  padding: 1.75rem;
+  border-radius: var(--radius-card);
+  background: var(--surface-glass);
+  border: 1.5px solid var(--border-glass);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+}
+
+.pg-compare-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.15rem;
+}
+
+.pg-compare-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.28rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  color: #a5f3fc;
+  font-size: 0.76rem;
+  font-weight: 800;
+  margin-bottom: 0.4rem;
+}
+
+.pg-compare-title {
+  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.pg-compare-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.btn-save-snapshot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.54rem 1.05rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(103, 232, 249, 0.48);
+  background: rgba(34, 211, 238, 0.16);
+  color: #a5f3fc;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.btn-save-snapshot:hover {
+  background: rgba(34, 211, 238, 0.28);
+}
+
+.btn-restore-snapshot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.54rem 1.05rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(250, 204, 21, 0.48);
+  background: rgba(250, 204, 21, 0.16);
+  color: #fef08a;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.btn-restore-snapshot:hover {
+  background: rgba(250, 204, 21, 0.28);
+}
+
+.pg-compare-time-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.72rem 0.95rem;
+  border-radius: 16px;
+  background: rgba(10, 15, 45, 0.72);
+  border: 1px solid rgba(148, 179, 255, 0.18);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  margin-bottom: 1rem;
+}
+
+.pg-compare-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.pg-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.pg-compare-table th,
+.pg-compare-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid rgba(148, 179, 255, 0.14);
+  text-align: left;
+}
+
+.pg-compare-table th {
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cyan);
+}
+
+.pg-compare-table td:first-child {
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.pg-compare-diff {
+  color: var(--yellow);
+  font-weight: 800;
+}
+
+@media (max-width: 540px) {
+  .pg-compare-section {
+    padding: 1.25rem;
+  }
+}
+

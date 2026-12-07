@@ -1,0 +1,101 @@
+.rocket-preview-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem;
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.16) 0%, transparent 60%),
+    linear-gradient(155deg, rgba(16, 24, 68, 0.92) 0%, rgba(9, 13, 40, 0.96) 100%);
+  border: 1.5px solid rgba(103, 232, 249, 0.34);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.rocket-preview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+
+.rocket-preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.38);
+  color: #a5f3fc;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.rocket-preview-stages-pill {
+  padding: 0.32rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  color: #fde047;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.rocket-preview-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0.75rem;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 22% 20%, rgba(168, 85, 247, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 78% 80%, rgba(34, 211, 238, 0.14) 0%, transparent 45%),
+    rgba(6, 9, 30, 0.82);
+  border: 1px solid rgba(148, 179, 255, 0.18);
+}
+
+.rocket-preview-svg {
+  width: 100%;
+  max-width: 310px;
+  height: auto;
+  display: block;
+}
+
+.rocket-preview-name {
+  margin-top: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+}
+
+.rocket-preview-specs {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.rocket-spec-pill {
+  padding: 0.3rem 0.78rem;
+  border-radius: var(--radius-pill);
+  background: rgba(20, 29, 78, 0.82);
+  border: 1px solid rgba(148, 179, 255, 0.22);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+@media (max-width: 540px) {
+  .rocket-preview-card {
+    padding: 1.15rem;
+  }
+}
+

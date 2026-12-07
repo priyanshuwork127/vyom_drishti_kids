@@ -1,0 +1,100 @@
+.rocket-builder-page {
+  padding: 2rem 0 4rem;
+}
+
+.rocket-builder-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.rocket-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.rocket-builder-topbar .btn-back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.62rem 1.2rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(125, 211, 252, 0.42);
+  background: rgba(20, 29, 78, 0.85);
+  color: #e0f2fe;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.rocket-builder-topbar .btn-back-home:hover {
+  transform: translateX(-3px);
+  background: rgba(34, 211, 238, 0.2);
+  border-color: var(--cyan);
+}
+
+.rocket-builder-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 1rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, rgba(251, 113, 133, 0.22) 0%, rgba(250, 204, 21, 0.22) 100%);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  color: #fecdd3;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.rocket-builder-hero {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.rocket-builder-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.5rem;
+}
+
+.rocket-builder-title-accent {
+  background: linear-gradient(95deg, #fde047 0%, #fb7185 52%, #67e8f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rocket-builder-subtitle {
+  font-size: clamp(1rem, 1.8vw, 1.18rem);
+  color: var(--text-secondary);
+  max-width: 620px;
+  margin-inline: auto;
+  line-height: 1.55;
+}
+
+.rocket-builder-workspace {
+  display: grid;
+  grid-template-columns: 0.92fr 1.12fr;
+  gap: 1.55rem;
+  align-items: stretch;
+}
+
+@media (max-width: 980px) {
+  .rocket-builder-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .rocket-builder-page {
+    padding: 1.35rem 0 3rem;
+  }
+}
+

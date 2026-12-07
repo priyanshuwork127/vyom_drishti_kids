@@ -1,0 +1,154 @@
+.add-planet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(5, 8, 28, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.add-planet-dialog {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1.75rem;
+  border-radius: 28px;
+  background: linear-gradient(155deg, #161e56 0%, #0e133a 100%);
+  border: 2px solid rgba(103, 232, 249, 0.45);
+  box-shadow: 0 28px 64px rgba(3, 6, 24, 0.78);
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.add-planet-close {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 179, 255, 0.3);
+  background: rgba(12, 18, 52, 0.8);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-planet-title {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.35rem;
+  padding-right: 2.25rem;
+}
+
+.add-planet-sub {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.add-planet-create-cta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.85rem 1.2rem;
+  border-radius: 18px;
+  border: 2px solid rgba(250, 204, 21, 0.55);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.2) 0%, rgba(251, 146, 60, 0.22) 100%);
+  color: #fef08a;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+
+.add-planet-create-cta:hover {
+  transform: translateY(-2px);
+}
+
+.saved-list-heading {
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cyan);
+  margin-bottom: 0.65rem;
+}
+
+.saved-planets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.saved-planet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.8rem 1rem;
+  border-radius: 18px;
+  background: rgba(10, 15, 45, 0.72);
+  border: 1px solid rgba(148, 179, 255, 0.22);
+}
+
+.saved-planet-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.saved-planet-name {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.saved-planet-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.btn-add-existing {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(103, 232, 249, 0.45);
+  background: rgba(34, 211, 238, 0.16);
+  color: #a5f3fc;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.btn-add-existing:hover:not(:disabled) {
+  background: rgba(34, 211, 238, 0.28);
+}
+
+.btn-add-existing:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.saved-empty-note {
+  padding: 1rem;
+  border-radius: 16px;
+  background: rgba(10, 15, 45, 0.55);
+  border: 1px dashed rgba(148, 179, 255, 0.25);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+

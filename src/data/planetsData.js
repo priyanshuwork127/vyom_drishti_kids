@@ -20,6 +20,7 @@ export const PLANETS_DATA = [
       'Mercury is the smallest planet in our solar system and zooms around the Sun faster than any other planet. Because it has almost no air, its sunny side gets super hot while its night side turns freezing cold!',
     funFact: 'A single year on Mercury is only 88 Earth days long—you would celebrate more than 4 birthdays every Earth year!',
     metrics: {
+      massKg: 3.3011e23,
       diameterKm: 4879,
       diameterDisplay: '4,879 km',
       gravityMs2: 3.7,
@@ -55,6 +56,7 @@ export const PLANETS_DATA = [
       'Venus is wrapped in thick golden-white clouds that trap heat like a cozy blanket, making it the hottest planet in our solar system. Stranger still, Venus spins backward compared to most other planets!',
     funFact: 'On Venus, the Sun rises in the west and sets in the east, and one Venusian day takes longer than one Venusian year!',
     metrics: {
+      massKg: 4.8675e24,
       diameterKm: 12104,
       diameterDisplay: '12,104 km',
       gravityMs2: 8.9,
@@ -90,6 +92,7 @@ export const PLANETS_DATA = [
       'Earth is our special cosmic oasis! It sits at just the right distance from the Sun for liquid water oceans, breathable air, fluffy clouds, and millions of amazing plants and animals.',
     funFact: 'About 71% of Earth’s surface is covered in glowing blue water, and Earth spins once around its axis roughly every 24 hours.',
     metrics: {
+      massKg: 5.9722e24,
       diameterKm: 12742,
       diameterDisplay: '12,742 km',
       gravityMs2: 9.8,
@@ -125,6 +128,7 @@ export const PLANETS_DATA = [
       'Mars gets its rusty red color from iron-rich dust covering its rocks and canyons. It is home to Olympus Mons, the tallest volcano in the entire solar system, and robotic rovers exploring its surface!',
     funFact: 'Because Mars has weaker gravity than Earth, you could jump nearly three times higher on Mars!',
     metrics: {
+      massKg: 6.4171e23,
       diameterKm: 6779,
       diameterDisplay: '6,779 km',
       gravityMs2: 3.7,
@@ -160,6 +164,7 @@ export const PLANETS_DATA = [
       'Jupiter is the largest planet in our solar system—so huge that over 1,300 Earths could fit inside it! It has colorful swirling cloud stripes and a famous swirling storm called the Great Red Spot.',
     funFact: 'Even though Jupiter is gigantic, it is the fastest-spinning planet, finishing a full spin in under 10 hours!',
     metrics: {
+      massKg: 1.8982e27,
       diameterKm: 139820,
       diameterDisplay: '139,820 km',
       gravityMs2: 24.8,
@@ -195,6 +200,7 @@ export const PLANETS_DATA = [
       'Saturn is famous for its wide, glittering rings made of billions of ice chunks and space rocks. Like Jupiter, Saturn is a gas giant with golden cloud bands and dozens of fascinating moons.',
     funFact: 'Saturn’s rings stretch wider than the distance from Earth to the Moon, yet in many places they are thinner than a house!',
     metrics: {
+      massKg: 5.6834e26,
       diameterKm: 116460,
       diameterDisplay: '116,460 km',
       gravityMs2: 10.4,
@@ -232,6 +238,7 @@ export const PLANETS_DATA = [
       'Uranus is a chilly ice giant glowing pale cyan-blue because of methane gas in its atmosphere. Unlike any other planet, Uranus tilts nearly sideways, so it looks like it is rolling around the Sun!',
     funFact: 'Uranus also has faint vertical rings and spins backward compared to Earth, with an extreme 98° tilt.',
     metrics: {
+      massKg: 8.681e25,
       diameterKm: 50724,
       diameterDisplay: '50,724 km',
       gravityMs2: 8.7,
@@ -269,6 +276,7 @@ export const PLANETS_DATA = [
       'Neptune is the farthest known major planet from the Sun, glowing a rich cosmic blue. It is swept by the fastest supersonic winds in the solar system and takes 165 Earth years to orbit the Sun once!',
     funFact: 'Neptune’s winds can blow faster than 2,000 kilometers per hour—faster than a supersonic jet!',
     metrics: {
+      massKg: 1.02413e26,
       diameterKm: 49244,
       diameterDisplay: '49,244 km',
       gravityMs2: 11.2,
