@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import { ArrowLeft, Compass, FlaskConical, Home, Info, UserCheck } from 'lucide-react';
+import { EXPERIMENT_DEMO_NOTICE } from '../data/experimentsDemoData';
+import { useExperiments } from '../context/ExperimentContext';
+import ExperimentHomePage from '../components/experiments/ExperimentHomePage';
+import ExperimentDiscoveryPage from '../components/experiments/ExperimentDiscoveryPage';
+import ExperimentWorkspace from '../components/experiments/ExperimentWorkspace';
+import MyExperimentsPage from '../components/experiments/MyExperimentsPage';
+import '../components/experiments/ExperimentsLab.css';
+
+export default function ExperimentsPage({ onBackToHome }) {
+  const { publishedExperiments, markExperimentStarted } = useExperiments();
+
+  const [view, setView] = useState('home'); // 'home' | 'discover' | 'my-experiments' | 'workspace'
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [activeExperimentId, setActiveExperimentId] = useState(null);
+
+  const activeExperiment =
+    publishedExperiments.find((exp) => exp.id === activeExperimentId) || null;
+
+  const handleStartExperiment = (experiment) => {
+    if (!experiment) return;
+    markExperimentStarted(experiment.id);
+    setActiveExperimentId(experiment.id);
+    setView('workspace');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleExploreCategory = (categoryId) => {
+    setSelectedCategory(categoryId);
+    setView('discover');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="exp-page">
+      <div className="container">
+        <div className="exp-top-bar">
+          <button type="button" className="exp-back-btn" onClick={onBackToHome}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Back to Home</span>
+          </button>
+
+          <nav className="exp-subnav" aria-label="Experiment Lab navigation">
+            <button
+              type="button"
+              className={`exp-subnav-btn ${view === 'home' ? 'is-active' : ''}`}
+              onClick={() => setView('home')}
+            >
+              <Home size={15} aria-hidden="true" />
+              <span>Lab Home</span>
+            </button>
+
+            <button
+              type="button"
+              className={`exp-subnav-btn ${view === 'discover' ? 'is-active' : ''}`}
+              onClick={() => {
+                setSelectedCategory('all');
+                setView('discover');
+              }}
+            >
+              <Compass size={15} aria-hidden="true" />
+              <span>All Experiments</span>
+            </button>
+
+            <button
+              type="button"
+              className={`exp-subnav-btn ${view === 'my-experiments' ? 'is-active' : ''}`}
+              onClick={() => setView('my-experiments')}
+            >
+              <UserCheck size={15} aria-hidden="true" />
+              <span>My Experiments</span>
+            </button>
+
+            {activeExperiment && view !== 'workspace' && (
+              <button
+                type="button"
+                className="exp-subnav-btn"
+                onClick={() => setView('workspace')}
+              >
+                <FlaskConical size={15} aria-hidden="true" />
+                <span>Resume: {activeExperiment.title}</span>
+              </button>
+            )}
+          </nav>
+        </div>
+
+        <div className="exp-demo-banner" role="note">
+          <Info size={16} aria-hidden="true" />
+          <span>{EXPERIMENT_DEMO_NOTICE}</span>
+        </div>
+
+        {view === 'workspace' && activeExperiment ? (
+          <ExperimentWorkspace
+            experiment={activeExperiment}
+            onBack={() => setView('discover')}
+          />
+        ) : view === 'discover' ? (
+          <ExperimentDiscoveryPage
+            key={selectedCategory}
+            initialCategory={selectedCategory}
+            onStartExperiment={handleStartExperiment}
+          />
+        ) : view === 'my-experiments' ? (
+          <MyExperimentsPage
+            onStartExperiment={handleStartExperiment}
+            onOpenDiscovery={() => {
+              setSelectedCategory('all');
+              setView('discover');
+            }}
+          />
+        ) : (
+          <ExperimentHomePage
+            onExploreCategory={handleExploreCategory}
+            onOpenDiscovery={() => {
+              setSelectedCategory('all');
+              setView('discover');
+            }}
+            onOpenMyExperiments={() => setView('my-experiments')}
+            onStartExperiment={handleStartExperiment}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+

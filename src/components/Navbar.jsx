@@ -21,7 +21,15 @@ const NAV_ICONS = {
   book: BookOpen,
 };
 
-export default function Navbar({ activeNavId, onNavigate, onOpenBadges }) {
+export default function Navbar({
+  activeNavId,
+  onNavigate,
+  onOpenBadges,
+  authUser,
+  onOpenAuth,
+  onOpenDashboard,
+  onLogout,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -84,22 +92,57 @@ export default function Navbar({ activeNavId, onNavigate, onOpenBadges }) {
           </nav>
 
           <div className="navbar-actions">
-            <button
-              type="button"
-              className="profile-pill"
-              onClick={handleProfileClick}
-              title="View My Badges"
-              aria-label="Space Explorer profile and badges"
-            >
-              <AvatarIllustration size={36} />
-              <div className="profile-meta">
-                <span className="profile-name">{EXPLORER_PROFILE.greeting}</span>
-                <span className="profile-badges-count">
-                  <Star size={12} fill="#facc15" color="#facc15" aria-hidden="true" />
-                  {EXPLORER_PROFILE.badgeCount} Badges Earned
-                </span>
-              </div>
-            </button>
+            {authUser ? (
+              <>
+                <button
+                  type="button"
+                  className="profile-pill"
+                  onClick={onOpenDashboard}
+                  title="Open My Dashboard"
+                >
+                  <AvatarIllustration size={34} />
+                  <div className="profile-meta">
+                    <span className="profile-name">{authUser.name}</span>
+                    <span className="profile-badges-count">
+                      {authUser.role === 'admin' ? 'Admin Control' : 'Kid Dashboard'}
+                    </span>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  className="nav-link-btn"
+                  onClick={onLogout}
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="profile-pill"
+                  onClick={handleProfileClick}
+                  title="View My Badges"
+                  aria-label="Space Explorer profile and badges"
+                >
+                  <AvatarIllustration size={36} />
+                  <div className="profile-meta">
+                    <span className="profile-name">{EXPLORER_PROFILE.greeting}</span>
+                    <span className="profile-badges-count">
+                      <Star size={12} fill="#facc15" color="#facc15" aria-hidden="true" />
+                      {EXPLORER_PROFILE.badgeCount} Badges Earned
+                    </span>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  className="nav-link-btn is-active"
+                  onClick={onOpenAuth}
+                >
+                  Login
+                </button>
+              </>
+            )}
 
             <button
               type="button"

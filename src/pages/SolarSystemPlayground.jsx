@@ -28,7 +28,11 @@ function getInitialPlayState() {
   return true;
 }
 
-export default function SolarSystemPlayground({ onBackToHome, onBackToPlanetLab }) {
+export default function SolarSystemPlayground({
+  onBackToHome,
+  onBackToPlanetLab,
+  embedded = false,
+}) {
   const [initialBodies] = useState(() => createSolarSystemBodies(PLANETS_DATA));
 
   const bodiesRef = useRef(initialBodies);
@@ -269,46 +273,50 @@ export default function SolarSystemPlayground({ onBackToHome, onBackToPlanetLab 
     uiSnapshot.bodies[0];
 
   return (
-    <div className="solar-playground-page">
-      <div className="container">
-        <div className="playground-topbar">
-          <div className="playground-nav-btns">
-            <button
-              type="button"
-              className="btn-back-home"
-              onClick={onBackToHome}
-            >
-              <ArrowLeft size={17} aria-hidden="true" />
-              <span>Back to Home</span>
-            </button>
+    <div className={embedded ? '' : 'solar-playground-page'}>
+      <div className={embedded ? '' : 'container'}>
+        {!embedded && (
+          <>
+            <div className="playground-topbar">
+              <div className="playground-nav-btns">
+                <button
+                  type="button"
+                  className="btn-back-home"
+                  onClick={onBackToHome}
+                >
+                  <ArrowLeft size={17} aria-hidden="true" />
+                  <span>Back to Home</span>
+                </button>
 
-            <button
-              type="button"
-              className="btn-back-home"
-              onClick={onBackToPlanetLab}
-            >
-              <ArrowLeft size={17} aria-hidden="true" />
-              <span>Back to Planet Lab</span>
-            </button>
-          </div>
+                <button
+                  type="button"
+                  className="btn-back-home"
+                  onClick={onBackToPlanetLab}
+                >
+                  <ArrowLeft size={17} aria-hidden="true" />
+                  <span>Back to Planet Lab</span>
+                </button>
+              </div>
 
-          <div className="playground-badge">
-            <Orbit size={15} aria-hidden="true" />
-            <span>Solar System Playground • Mutual N-Body Gravity</span>
-          </div>
-        </div>
+              <div className="playground-badge">
+                <Orbit size={15} aria-hidden="true" />
+                <span>Solar System Playground • Mutual N-Body Gravity</span>
+              </div>
+            </div>
 
-        <header className="playground-hero">
-          <h1 className="playground-title">
-            Solar System <span className="playground-title-accent">Playground</span>
-          </h1>
-          <p className="playground-tagline">
-            Change the planets. Discover what happens!
-          </p>
-          <p className="playground-subtitle">
-            Every body pulls on every other body using Newton’s Law of Universal Gravitation (Velocity Verlet integration in SI units).
-          </p>
-        </header>
+            <header className="playground-hero">
+              <h1 className="playground-title">
+                Solar System <span className="playground-title-accent">Playground</span>
+              </h1>
+              <p className="playground-tagline">
+                Change the planets. Discover what happens!
+              </p>
+              <p className="playground-subtitle">
+                Every body pulls on every other body using Newton’s Law of Universal Gravitation (Velocity Verlet integration in SI units).
+              </p>
+            </header>
+          </>
+        )}
 
         <SimulationToolbar
           bodies={uiSnapshot.bodies}

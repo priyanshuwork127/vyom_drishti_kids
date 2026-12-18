@@ -12,6 +12,12 @@ import SatelliteLabPage from './components/SatelliteLabPage';
 import SolarSystemPlayground from './pages/SolarSystemPlayground';
 import RocketBuilderPage from './pages/RocketBuilderPage';
 import RocketLaunchPage from './pages/RocketLaunchPage';
+import AdminDashboard from './pages/AdminDashboard';
+import KidDashboard from './pages/KidDashboard';
+import LearnPage from './pages/LearnPage';
+import ExperimentsPage from './pages/ExperimentsPage';
+import AuthModal from './components/AuthModal';
+import { useAuth } from './context/AuthContext';
 import './App.css';
 
 function scrollToSection(sectionId) {
@@ -22,9 +28,11 @@ function scrollToSection(sectionId) {
 }
 
 export default function App() {
+  const { user, authLoading, logout } = useAuth();
   const [currentPage, setCurrentPage] = useState('home');
   const [activeNavId, setActiveNavId] = useState('home');
   const [selectedLab, setSelectedLab] = useState(null);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
 
   const goHome = (targetSectionId = null) => {
     setSelectedLab(null);
@@ -75,6 +83,20 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openLearnPage = () => {
+    setSelectedLab(null);
+    setCurrentPage('learn');
+    setActiveNavId('learn');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openExperimentsPage = () => {
+    setSelectedLab(null);
+    setCurrentPage('experiments');
+    setActiveNavId('experiments');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleNavigate = (item) => {
     if (item.id === 'home') {
       goHome();
@@ -93,6 +115,16 @@ export default function App() {
 
     if (item.id === 'rocket-launch') {
       openRocketLaunch();
+      return;
+    }
+
+    if (item.id === 'learn') {
+      openLearnPage();
+      return;
+    }
+
+    if (item.id === 'experiments') {
+      openExperimentsPage();
       return;
     }
 
@@ -121,6 +153,14 @@ export default function App() {
     }
     if (lab.id === 'satellite-lab') {
       openSatelliteLab();
+      return;
+    }
+    if (lab.id === 'discover-space') {
+      openLearnPage();
+      return;
+    }
+    if (lab.id === 'space-experiments') {
+      openExperimentsPage();
       return;
     }
     setSelectedLab(lab);
@@ -155,6 +195,45 @@ export default function App() {
     scrollToSection(sectionId);
   };
 
+  const openDashboardForRole = (targetUser = user) => {
+    if (!targetUser) {
+      setIsAuthOpen(true);
+      return;
+    }
+    setSelectedLab(null);
+    setCurrentPage(targetUser.role === 'admin' ? 'admin-dashboard' : 'kid-dashboard');
+    setActiveNavId('home');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleAuthSuccess = (loggedInUser) => {
+    setIsAuthOpen(false);
+    openDashboardForRole(loggedInUser);
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    goHome();
+  };
+
+  if (authLoading) {
+    return (
+      <div className="app-shell" style={{ justifyContent: 'center', alignItems: 'center' }}>
+        <p style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', color: '#a5f3fc' }}>
+          Loading Vyom Drishti...
+        </p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="app-shell">
+        <AuthModal isGate onSuccess={handleAuthSuccess} />
+      </div>
+    );
+  }
+
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
@@ -165,10 +244,29 @@ export default function App() {
         activeNavId={activeNavId}
         onNavigate={handleNavigate}
         onOpenBadges={() => handleJumpToHomeSection('badges')}
+        authUser={user}
+        onOpenAuth={() => setIsAuthOpen(true)}
+        onOpenDashboard={() => openDashboardForRole(user)}
+        onLogout={handleLogout}
       />
 
       <main id="main-content" className="main-content" tabIndex={-1}>
-        {currentPage === 'planet-lab' ? (
+        {currentPage === 'admin-dashboard' && user?.role === 'admin' ? (
+          <AdminDashboard onBackToHome={() => goHome()} />
+        ) : currentPage === 'kid-dashboard' && user?.role === 'kid' ? (
+          <KidDashboard
+            onOpenPlanetLab={openPlanetLab}
+            onOpenSatelliteLab={openSatelliteLab}
+            onOpenSolarPlayground={openSolarPlayground}
+            onOpenRocketBuilder={openRocketBuilder}
+            onOpenLearn={openLearnPage}
+            onOpenExperiments={openExperimentsPage}
+          />
+        ) : currentPage === 'experiments' ? (
+          <ExperimentsPage onBackToHome={() => goHome()} />
+        ) : currentPage === 'learn' ? (
+          <LearnPage onBackToHome={() => goHome()} />
+        ) : currentPage === 'planet-lab' ? (
           <PlanetLabPage
             onBackToHome={() => goHome()}
             onOpenSolarPlayground={openSolarPlayground}
@@ -215,6 +313,13 @@ export default function App() {
       />
 
       <LabPreviewModal lab={selectedLab} onClose={handleCloseModal} />
+
+      {isAuthOpen && (
+        <AuthModal
+          onClose={() => setIsAuthOpen(false)}
+          onSuccess={handleAuthSuccess}
+        />
+      )}
     </div>
   );
 }
