@@ -2,7 +2,13 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
 function getJwtSecret() {
-  return process.env.JWT_SECRET || 'vyom_drishti_dev_fallback_secret_change_me';
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret || secret.length < 32) {
+    throw new Error('JWT_SECRET is missing or too weak.');
+  }
+
+  return secret;
 }
 
 function signAuthToken(user) {
@@ -27,7 +33,9 @@ async function requireAuth(req, res, next) {
       return res.status(401).json({ message: 'Authentication required.' });
     }
 
-    const decoded = jwt.verify(token, getJwtSecret());
+    const decoded = jwt.verify(token, getJwtSecret(), {
+  algorithms: ['HS256'],
+});
     const user = await User.findById(decoded.sub);
 
     if (!user) {

@@ -1,5 +1,5 @@
-require('dotenv').config();
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
@@ -33,13 +33,23 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/kid', kidRoutes);
 
 async function startServer() {
-  const connected = await connectDB();
-  if (connected) {
+  try {
+    const connected = await connectDB();
+
+    if (!connected) {
+      throw new Error('MongoDB connection failed. Server cannot start.');
+    }
+
     await seedInitialData();
+
+    app.listen(PORT, () => {
+      console.log(`[API] Vyom Drishti server running on http://localhost:${PORT}`);
+    });
+
+  } catch (error) {
+    console.error('[API] Failed to start server:', error.message);
+    process.exit(1);
   }
-  app.listen(PORT, () => {
-    console.log(`[API] Vyom Drishti server running on http://localhost:${PORT}`);
-  });
 }
 
 startServer();
