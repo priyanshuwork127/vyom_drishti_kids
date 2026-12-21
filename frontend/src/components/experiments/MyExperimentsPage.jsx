@@ -1,5 +1,4 @@
 import { Award, Bookmark, CheckCircle2, FlaskConical, Lightbulb, Trash2 } from 'lucide-react';
-import { EXPERIMENT_ACHIEVEMENTS } from '../../data/experimentsDemoData';
 import { useExperiments } from '../../context/ExperimentContext';
 import ExperimentCard from './ExperimentCard';
 
@@ -11,6 +10,8 @@ export default function MyExperimentsPage({ onStartExperiment, onOpenDiscovery }
     recentExperimentIds,
     savedExperimentIds,
     observations,
+    badges,
+    attempts,
     toggleSaveExperiment,
     deleteObservation,
   } = useExperiments();
@@ -24,15 +25,6 @@ export default function MyExperimentsPage({ onStartExperiment, onOpenDiscovery }
   const savedList = findList(savedExperimentIds);
   const completedList = findList(completedExperimentIds);
 
-  const completedCategoriesCount = new Set(completedList.map((exp) => exp.categoryId)).size;
-
-  const isAchievementEarned = (ach) => {
-    if (ach.requirementType === 'started') return startedExperimentIds.length >= ach.threshold;
-    if (ach.requirementType === 'completed') return completedExperimentIds.length >= ach.threshold;
-    if (ach.requirementType === 'observations') return observations.length >= ach.threshold;
-    if (ach.requirementType === 'categories') return completedCategoriesCount >= ach.threshold;
-    return false;
-  };
 
   return (
     <div>
@@ -42,7 +34,7 @@ export default function MyExperimentsPage({ onStartExperiment, onOpenDiscovery }
             My Experiments
           </h1>
           <p className="exp-section-sub">
-            Track your started labs, completed discoveries, saved experiments, and achievements (frontend session state).
+            Track your persisted experiments, saved discoveries, and Mission Control badges.
           </p>
         </div>
         <button type="button" className="exp-primary-btn" onClick={onOpenDiscovery}>
@@ -71,35 +63,35 @@ export default function MyExperimentsPage({ onStartExperiment, onOpenDiscovery }
         </div>
       </div>
 
-      {/* Experiment Achievements */}
-      <section className="exp-section" aria-label="Experiment Achievements">
+      {/* Admin-managed badges */}
+      <section className="exp-section" aria-label="My Badges">
         <h2 className="exp-section-title" style={{ marginBottom: '0.9rem' }}>
           <Award size={19} color="#facc15" style={{ verticalAlign: 'text-bottom', marginRight: 6 }} aria-hidden="true" />
-          Experiment Achievements
+          Mission Control Badges
         </h2>
         <div className="exp-categories-grid">
-          {EXPERIMENT_ACHIEVEMENTS.map((ach) => {
-            const earned = isAchievementEarned(ach);
+          {badges.map((badge) => {
             return (
               <article
-                key={ach.id}
+                key={badge._id}
                 className="exp-panel"
                 style={{
-                  borderColor: earned ? 'rgba(250, 204, 21, 0.55)' : 'rgba(148, 163, 184, 0.2)',
-                  opacity: earned ? 1 : 0.72,
+                  borderColor: badge.earned ? 'rgba(250, 204, 21, 0.55)' : 'rgba(148, 163, 184, 0.2)',
+                  opacity: badge.earned ? 1 : 0.72,
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-                  <Award size={22} color={earned ? '#facc15' : '#64748b'} aria-hidden="true" />
-                  <span className={`exp-pill ${earned ? 'is-featured' : ''}`}>
-                    {earned ? 'Unlocked!' : 'In Progress'}
+                  <Award size={22} color={badge.earned ? '#facc15' : '#64748b'} aria-hidden="true" />
+                  <span className={`exp-pill ${badge.earned ? 'is-featured' : ''}`}>
+                    {badge.earned ? 'Earned' : 'Locked'}
                   </span>
                 </div>
-                <h3 style={{ margin: '0.35rem 0', fontSize: '1.05rem', color: '#fff' }}>{ach.title}</h3>
-                <p style={{ margin: 0, fontSize: '0.86rem', color: '#cbd5e1' }}>{ach.description}</p>
+                <h3 style={{ margin: '0.35rem 0', fontSize: '1.05rem', color: '#fff' }}>{badge.title}</h3>
+                <p style={{ margin: 0, fontSize: '0.86rem', color: '#cbd5e1' }}>{badge.subtitle}</p>
               </article>
             );
           })}
+          {badges.length === 0 && <p>No badges have been published yet.</p>}
         </div>
       </section>
 
@@ -208,6 +200,21 @@ export default function MyExperimentsPage({ onStartExperiment, onOpenDiscovery }
       </div>
 
       {/* Personal Observations */}
+      <section className="exp-panel" aria-label="All saved lab activity" style={{ marginBottom: '1rem' }}>
+        <h2 className="exp-panel-title">All Saved Lab Activity</h2>
+        {attempts.length === 0 ? (
+          <p style={{ color: '#94a3b8', margin: 0 }}>Your saved lab configurations and experiment results will appear here.</p>
+        ) : attempts.map((attempt) => (
+          <div key={attempt._id} style={{ marginBottom: '0.75rem' }}>
+            <strong>{attempt.activityTitle}</strong>{' '}
+            <span className="exp-pill">{attempt.status}</span>
+            <p style={{ margin: '0.2rem 0', color: '#94a3b8', fontSize: '0.86rem' }}>{attempt.labName} · {attempt.summary}</p>
+            <small>{attempt.createdAt ? new Date(attempt.createdAt).toLocaleString() : ''}</small>
+          </div>
+        ))}
+      </section>
+
+      {/* Personal Observations */}
       <section className="exp-panel" aria-label="Personal Observations">
         <h2 className="exp-panel-title">
           <Lightbulb size={18} color="#fde047" aria-hidden="true" />
@@ -215,7 +222,7 @@ export default function MyExperimentsPage({ onStartExperiment, onOpenDiscovery }
         </h2>
         {observations.length === 0 ? (
           <p style={{ color: '#94a3b8', margin: 0 }}>
-            No observations written yet. Write your discoveries inside any experiment workspace!
+            No saved observations yet. Write your discoveries inside any experiment workspace!
           </p>
         ) : (
           <div style={{ display: 'grid', gap: '0.75rem' }}>

@@ -1,16 +1,17 @@
 import { SATELLITES_DATA } from '../data/satellitesData';
+import { fetchSpaceCatalog } from './spaceCatalogService';
 
 /**
  * Service layer for Satellite Lab data.
- * Currently resolves from the static illustrative dataset; ready to swap with
- * an Express API endpoint (e.g., fetch(`${API_BASE_URL}/api/satellites`)).
+ * Shared satellite configuration is loaded from the active space catalog.
  */
 export async function fetchSatellites() {
-  return SATELLITES_DATA;
+  return fetchSpaceCatalog('satellite');
 }
 
 export async function fetchSatelliteById(satelliteId) {
-  return SATELLITES_DATA.find((sat) => sat.id === satelliteId) || SATELLITES_DATA[0];
+  const satellites = await fetchSatellites();
+  return satellites.find((sat) => sat.id === satelliteId) || satellites[0] || null;
 }
 
 export function getInitialSatellites() {

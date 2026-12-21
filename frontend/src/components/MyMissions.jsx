@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -9,10 +9,52 @@ import {
   Trophy,
 } from 'lucide-react';
 import { MISSIONS_DATA } from '../data/homeData';
+import { useAuth } from '../context/AuthContext';
+import { apiRequest } from '../services/apiClient';
 import './MyMissions.css';
 
 export default function MyMissions() {
   const [expandedIds, setExpandedIds] = useState({});
+  const [kidMissionState, setKidMissionState] = useState({ userId: null, items: [], loading: false, error: '' });
+  const { user } = useAuth();
+  const isKidAccount = user?.role === 'kid';
+
+  useEffect(() => {
+    if (!isKidAccount) return undefined;
+
+    let active = true;
+    setKidMissionState({ userId: user.id, items: [], loading: true, error: '' });
+    apiRequest('/api/kid/missions')
+      .then((data) => {
+        if (active) setKidMissionState({ userId: user.id, items: data.items || [], loading: false, error: '' });
+      })
+      .catch((error) => {
+        if (active) setKidMissionState({ userId: user.id, items: [], loading: false, error: error.message || 'Could not load missions.' });
+      });
+
+    return () => { active = false; };
+  }, [isKidAccount, user?.id]);
+
+  const remoteMissions = kidMissionState.userId === user?.id ? kidMissionState.items : [];
+  const missions = isKidAccount
+    ? remoteMissions.map((mission) => ({
+        ...mission,
+        id: mission._id,
+        progressPercent: mission.totalSteps > 0
+          ? Math.round((mission.completedSteps / mission.totalSteps) * 100)
+          : 0,
+        reward: [mission.rewardBadgeId?.title, mission.pointsReward > 0 ? `${mission.pointsReward} points` : null]
+          .filter(Boolean)
+          .join(' • ') || 'No reward configured',
+        theme: mission.labName === 'Planet Lab' ? 'amber'
+          : mission.labName === 'Satellite Lab' ? 'blue'
+            : mission.labName === 'Rocket Builder' ? 'coral' : 'purple',
+        steps: Array.from({ length: mission.totalSteps }, (_, index) => ({
+          label: `Complete a ${mission.labName} activity`,
+          done: index < mission.completedSteps,
+        })),
+      }))
+    : MISSIONS_DATA;
 
   const toggleSteps = (missionId) => {
     setExpandedIds((prev) => ({
@@ -38,7 +80,9 @@ export default function MyMissions() {
         </div>
 
         <div className="missions-grid">
-          {MISSIONS_DATA.map((mission) => {
+          {isKidAccount && kidMissionState.loading && <p role="status">Loading your missions…</p>}
+          {isKidAccount && kidMissionState.error && <p role="alert" className="auth-error">{kidMissionState.error}</p>}
+          {missions.map((mission) => {
             const isExpanded = Boolean(expandedIds[mission.id]);
             const isComplete = mission.progressPercent === 100;
             const stepsListId = `mission-steps-${mission.id}`;

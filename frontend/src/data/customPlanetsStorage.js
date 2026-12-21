@@ -174,13 +174,17 @@ export function buildCustomPlanetObject({
   };
 }
 
-export function loadCustomPlanets() {
+function getStorageKey(userId) {
+  return userId ? `${CUSTOM_PLANETS_STORAGE_KEY}_${String(userId)}` : CUSTOM_PLANETS_STORAGE_KEY;
+}
+
+export function loadCustomPlanets(userId = null) {
   if (typeof window === 'undefined' || !window.localStorage) {
     return [];
   }
 
   try {
-    const raw = window.localStorage.getItem(CUSTOM_PLANETS_STORAGE_KEY);
+    const raw = window.localStorage.getItem(getStorageKey(userId));
     if (!raw) return [];
     const parsedList = JSON.parse(raw);
     if (!Array.isArray(parsedList)) return [];
@@ -204,7 +208,7 @@ export function loadCustomPlanets() {
   }
 }
 
-export function saveCustomPlanets(customPlanets) {
+export function saveCustomPlanets(customPlanets, userId = null) {
   if (typeof window === 'undefined' || !window.localStorage) {
     return false;
   }
@@ -215,7 +219,7 @@ export function saveCustomPlanets(customPlanets) {
       customInput: planet.customInput,
     }));
     window.localStorage.setItem(
-      CUSTOM_PLANETS_STORAGE_KEY,
+      getStorageKey(userId),
       JSON.stringify(serializable)
     );
     return true;

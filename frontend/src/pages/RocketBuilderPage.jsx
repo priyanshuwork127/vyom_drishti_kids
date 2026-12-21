@@ -1,28 +1,101 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, Rocket } from 'lucide-react';
 import {
   DEFAULT_ROCKET_CONFIG,
-  ROCKET_ENGINE_TYPES,
+  ROCKET_COLORS,
+  ROCKET_PRESETS,
 } from '../data/rocketsData';
 import {
-  createSavedRocketRecord,
-  loadSavedRockets,
-  saveRocketsList,
+  normalizeRocketConfig,
 } from '../data/rocketsStorage';
-import { evaluateRocketPerformance } from '../simulation/rocketPhysics';
+import { DEFAULT_ROCKET_CATALOG, evaluateRocketPerformance } from '../simulation/rocketPhysics';
+import { fetchSpaceCatalog } from '../services/spaceCatalogService';
+import { apiRequest } from '../services/apiClient';
 import RocketPreview from '../components/RocketPreview';
 import RocketConfigForm from '../components/RocketConfigForm';
 import RocketPerformancePanel from '../components/RocketPerformancePanel';
 import SavedRocketsPanel from '../components/SavedRocketsPanel';
 import './RocketBuilderPage.css';
 
+const INITIAL_CATALOG = { ...DEFAULT_ROCKET_CATALOG, presets: ROCKET_PRESETS, colors: ROCKET_COLORS };
+
+function fitConfigToCatalog(config, catalog) {
+  const body = catalog.bodies.find((item) => item.id === config.bodyTypeId) || catalog.bodies[0];
+  const engine = catalog.engines.find((item) => item.id === config.engineTypeId) || catalog.engines[0];
+  const fuel = catalog.fuelTypes.find((item) => item.id === config.fuelTypeId) || catalog.fuelTypes[0];
+  return {
+    ...config,
+    bodyTypeId: body.id,
+    engineTypeId: engine.id,
+    fuelTypeId: fuel.id,
+    engineThrustKn: Math.max(engine.minThrustKn, Math.min(engine.maxThrustKn, Number(config.engineThrustKn) || engine.defaultThrustKn)),
+    fuelCapacityKg: Math.min(body.maxFuelCapacityKg, Number(config.fuelCapacityKg) || 5000),
+    payloadMassKg: Math.min(body.maxPayloadKg, Number(config.payloadMassKg) || 0),
+  };
+}
+
 export default function RocketBuilderPage({ onBackToHome, onBackToSatelliteLab, onOpenRocketLaunch }) {
   const [config, setConfig] = useState({ ...DEFAULT_ROCKET_CONFIG });
-  const [savedRockets, setSavedRockets] = useState(loadSavedRockets);
+  const [catalog, setCatalog] = useState(INITIAL_CATALOG);
+  const [catalogStatus, setCatalogStatus] = useState('loading');
+  const [catalogError, setCatalogError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
+  const [savedRockets, setSavedRockets] = useState([]);
   const [editingRocketId, setEditingRocketId] = useState(null);
   const [feedbackMessage, setFeedbackMessage] = useState('');
+  const [savedRocketsLoading, setSavedRocketsLoading] = useState(true);
+  const [saveError, setSaveError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
-  const performance = evaluateRocketPerformance(config);
+  const performance = evaluateRocketPerformance(config, catalog);
+
+  useEffect(() => {
+    let active = true;
+    setCatalogStatus('loading');
+    Promise.all([
+      fetchSpaceCatalog('rocket-body'),
+      fetchSpaceCatalog('rocket-engine'),
+      fetchSpaceCatalog('rocket-fuel'),
+      fetchSpaceCatalog('rocket-preset'),
+      fetchSpaceCatalog('rocket-color'),
+    ]).then(([bodies, engines, fuelTypes, presets, colors]) => {
+      if (!active) return;
+      if (!bodies.length || !engines.length || !fuelTypes.length || !presets.length || !colors.length) {
+        setCatalogError('One or more active rocket catalogs are empty. Ask an Admin to import or activate the built-in defaults.');
+        setCatalogStatus('empty');
+        return;
+      }
+      const nextCatalog = { bodies, engines, fuelTypes, presets, colors };
+      setCatalog(nextCatalog);
+      setConfig((current) => fitConfigToCatalog(current, nextCatalog));
+      setCatalogError('');
+      setCatalogStatus('ready');
+    }).catch((requestError) => {
+      if (!active) return;
+      setCatalogError(requestError.message || 'Could not load rocket catalogs.');
+      setCatalogStatus('error');
+    });
+    return () => { active = false; };
+  }, [retryCount]);
+
+  useEffect(() => {
+    let active = true;
+    setSavedRocketsLoading(true);
+    apiRequest('/api/kid/experiments').then((data) => {
+      if (!active) return;
+      const records = (data.items || [])
+        .filter((item) => item.labName === 'Rocket Builder' && item.status === 'saved' && item.metrics?.config)
+        .map((item) => ({ id: item._id, updatedAt: item.updatedAt || item.createdAt, config: normalizeRocketConfig(item.metrics.config) }));
+      setSavedRockets(records);
+      setSavedRocketsLoading(false);
+    }).catch((error) => {
+      if (!active) return;
+      setSaveError(error.message || 'Could not load your saved rockets.');
+      setSavedRockets([]);
+      setSavedRocketsLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
 
   const handleChangeField = (field, value) => {
     setConfig((prev) => ({
@@ -33,7 +106,7 @@ export default function RocketBuilderPage({ onBackToHome, onBackToSatelliteLab, 
   };
 
   const handleSelectEngine = (engineTypeId) => {
-    const engine = ROCKET_ENGINE_TYPES.find((e) => e.id === engineTypeId);
+    const engine = catalog.engines.find((e) => e.id === engineTypeId);
     setConfig((prev) => ({
       ...prev,
       engineTypeId,
@@ -43,48 +116,46 @@ export default function RocketBuilderPage({ onBackToHome, onBackToSatelliteLab, 
   };
 
   const handleApplyPreset = (presetConfig) => {
-    setConfig({ ...presetConfig });
+    setConfig(fitConfigToCatalog({ ...presetConfig }, catalog));
     setEditingRocketId(null);
     setFeedbackMessage(`Loaded "${presetConfig.name}" preset!`);
   };
 
   const handleResetConfigurator = () => {
-    setConfig({ ...DEFAULT_ROCKET_CONFIG });
+    setConfig(fitConfigToCatalog({ ...DEFAULT_ROCKET_CONFIG }, catalog));
     setEditingRocketId(null);
     setFeedbackMessage('Configurator reset to default design.');
   };
 
-  const handleSaveCurrent = () => {
+  const handleSaveCurrent = async (saveAsNew = false) => {
     if (!performance.validation.isValid) return;
-
-    if (editingRocketId) {
-      const updatedRecord = createSavedRocketRecord(config, editingRocketId);
-      const nextList = savedRockets.map((item) =>
-        item.id === editingRocketId ? updatedRecord : item
-      );
-      setSavedRockets(nextList);
-      saveRocketsList(nextList);
-      setFeedbackMessage(`Updated "${updatedRecord.config.name}" in your hangar!`);
-      return;
+    setIsSaving(true);
+    setSaveError('');
+    try {
+      const payload = {
+        labName: 'Rocket Builder',
+        activityTitle: config.name,
+        summary: `Saved rocket configuration: ${config.name}.`,
+        status: 'saved',
+        metrics: { config },
+      };
+      const data = editingRocketId && !saveAsNew
+        ? await apiRequest(`/api/kid/experiments/${editingRocketId}`, { method: 'PATCH', body: JSON.stringify(payload) })
+        : await apiRequest('/api/kid/experiments', { method: 'POST', body: JSON.stringify(payload) });
+      const record = { id: data.item._id, updatedAt: data.item.updatedAt || data.item.createdAt, config: normalizeRocketConfig(data.item.metrics.config) };
+      setSavedRockets((previous) => [record, ...previous.filter((item) => item.id !== record.id)]);
+      setEditingRocketId(record.id);
+      setFeedbackMessage(`Saved "${record.config.name}" to your hangar!`);
+    } catch (error) {
+      setSaveError(error.message || 'Could not save this rocket configuration.');
+    } finally {
+      setIsSaving(false);
     }
-
-    const newRecord = createSavedRocketRecord(config);
-    const nextList = [newRecord, ...savedRockets];
-    setSavedRockets(nextList);
-    saveRocketsList(nextList);
-    setEditingRocketId(newRecord.id);
-    setFeedbackMessage(`Saved "${newRecord.config.name}" to your hangar!`);
   };
 
-  const handleSaveAsNew = () => {
+  const handleSaveAsNew = async () => {
     if (!performance.validation.isValid) return;
-
-    const newRecord = createSavedRocketRecord(config);
-    const nextList = [newRecord, ...savedRockets];
-    setSavedRockets(nextList);
-    saveRocketsList(nextList);
-    setEditingRocketId(newRecord.id);
-    setFeedbackMessage(`Saved a new copy "${newRecord.config.name}"!`);
+    await handleSaveCurrent(true);
   };
 
   const handleLoadRocket = (record) => {
@@ -93,11 +164,16 @@ export default function RocketBuilderPage({ onBackToHome, onBackToSatelliteLab, 
     setFeedbackMessage(`Loaded "${record.config.name}" for editing.`);
   };
 
-  const handleDeleteRocket = (rocketId) => {
+  const handleDeleteRocket = async (rocketId) => {
     const target = savedRockets.find((r) => r.id === rocketId);
-    const nextList = savedRockets.filter((r) => r.id !== rocketId);
-    setSavedRockets(nextList);
-    saveRocketsList(nextList);
+    setSaveError('');
+    try {
+      await apiRequest(`/api/kid/experiments/${rocketId}`, { method: 'DELETE' });
+      setSavedRockets((previous) => previous.filter((item) => item.id !== rocketId));
+    } catch (error) {
+      setSaveError(error.message || 'Could not remove saved rocket.');
+      return;
+    }
 
     if (editingRocketId === rocketId) {
       setEditingRocketId(null);
@@ -106,6 +182,22 @@ export default function RocketBuilderPage({ onBackToHome, onBackToSatelliteLab, 
       setFeedbackMessage(`Deleted "${target.config.name}" from your hangar.`);
     }
   };
+
+  if (catalogStatus !== 'ready') {
+    return (
+      <div className="rocket-builder-page">
+        <div className="container">
+          {catalogStatus === 'loading' ? <p role="status">Loading rocket catalogs…</p> : (
+            <div className="auth-error" role="alert">
+              <p>{catalogError}</p>
+              <button type="button" className="admin-btn-ghost" onClick={() => setRetryCount((count) => count + 1)}>Try again</button>
+            </div>
+          )}
+          <button type="button" className="btn-back-home" onClick={onBackToHome}>Back to Home</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="rocket-builder-page">
@@ -165,6 +257,11 @@ export default function RocketBuilderPage({ onBackToHome, onBackToSatelliteLab, 
             onSelectEngine={handleSelectEngine}
             onApplyPreset={handleApplyPreset}
             onResetConfig={handleResetConfigurator}
+            bodyTypes={catalog.bodies}
+            engineTypes={catalog.engines}
+            fuelTypes={catalog.fuelTypes}
+            colors={catalog.colors}
+            presets={catalog.presets}
           />
         </div>
 
@@ -180,7 +277,11 @@ export default function RocketBuilderPage({ onBackToHome, onBackToSatelliteLab, 
           onLoadRocket={handleLoadRocket}
           onDeleteRocket={handleDeleteRocket}
           onResetConfigurator={handleResetConfigurator}
+          catalog={catalog}
         />
+        {savedRocketsLoading && <p role="status">Loading your saved rocket configurations…</p>}
+        {saveError && <p className="auth-error" role="alert">{saveError}</p>}
+        {isSaving && <p role="status">Saving rocket configuration…</p>}
 
         <div className="rocket-launch-simulator">
           <button

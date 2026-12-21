@@ -15,13 +15,13 @@ export default function ObservationPanel({
 
   const expObservations = observations.filter((obs) => obs.experimentId === experimentId);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!note.trim()) {
       setErrorMsg('Write what you noticed before saving your observation.');
       return;
     }
-    const ok = onAddObservation({
+    const ok = await onAddObservation({
       experimentId,
       experimentTitle,
       whatChanged: summary?.whatChanged || '',
@@ -43,7 +43,7 @@ export default function ObservationPanel({
         <span>What Did You Discover?</span>
       </h2>
       <p style={{ color: '#cbd5e1', fontSize: '0.9rem', marginTop: 0 }}>
-        Write your own space scientist note! (Saved in React state for this session.)
+        Write your own space scientist note. Your saved observations stay with your account.
       </p>
 
       <form onSubmit={handleSubmit}>

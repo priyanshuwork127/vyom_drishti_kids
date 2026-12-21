@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Calculator, Globe, Orbit, Sparkles } from 'lucide-react';
 import { PLANETS_DATA } from '../data/planetsData';
 import { loadCustomPlanets, saveCustomPlanets } from '../data/customPlanetsStorage';
+import { fetchSpaceCatalog } from '../services/spaceCatalogService';
+import { apiRequest } from '../services/apiClient';
+import { useAuth } from '../context/AuthContext';
 import {
   createInitialSimulationState,
   evaluatePlanetExperiment,
@@ -26,7 +29,11 @@ function getInitialPlayState() {
 }
 
 export default function PlanetLabPage({ onBackToHome, onOpenSolarPlayground }) {
-  const [customPlanets, setCustomPlanets] = useState(loadCustomPlanets);
+  const { user } = useAuth();
+  const [customPlanets, setCustomPlanets] = useState(() => loadCustomPlanets(user?.id));
+  const [planets, setPlanets] = useState(PLANETS_DATA);
+  const [catalogStatus, setCatalogStatus] = useState('loading');
+  const [catalogError, setCatalogError] = useState('');
   const [selectedPlanetId, setSelectedPlanetId] = useState('earth');
   const [mode, setMode] = useState('simple');
   const [isPlaying, setIsPlaying] = useState(getInitialPlayState);
@@ -35,9 +42,9 @@ export default function PlanetLabPage({ onBackToHome, onOpenSolarPlayground }) {
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
   const [editingPlanet, setEditingPlanet] = useState(null);
 
-  const allPlanets = [...PLANETS_DATA, ...customPlanets];
+  const allPlanets = [...planets, ...customPlanets];
   const selectedPlanet =
-    allPlanets.find((planet) => planet.id === selectedPlanetId) || PLANETS_DATA[2];
+    allPlanets.find((planet) => planet.id === selectedPlanetId) || planets[0] || PLANETS_DATA[2];
 
   const [params, setParams] = useState(() => getDefaultExperimentParams(selectedPlanet));
   const [simState, setSimState] = useState(() =>
@@ -46,10 +53,41 @@ export default function PlanetLabPage({ onBackToHome, onOpenSolarPlayground }) {
 
   const [comparePlanetAId, setComparePlanetAId] = useState('earth');
   const [comparePlanetBId, setComparePlanetBId] = useState('jupiter');
+  const [saveMessage, setSaveMessage] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
+  const loadPlanets = useCallback(async () => {
+    setCatalogStatus('loading');
+    setCatalogError('');
+    try {
+      const items = await fetchSpaceCatalog('planet');
+      if (items.length === 0) {
+        setPlanets([]);
+        setCatalogStatus('empty');
+        return;
+      }
+      setPlanets(items);
+      const initialPlanet = items.find((planet) => planet.id === 'earth') || items[0];
+      setSelectedPlanetId(initialPlanet.id);
+      const defaults = getDefaultExperimentParams(initialPlanet);
+      setParams(defaults);
+      setSimState(createInitialSimulationState(defaults));
+      setCatalogStatus('ready');
+    } catch (requestError) {
+      setPlanets([]);
+      setCatalogError(requestError.message || 'Could not load the planet catalog.');
+      setCatalogStatus('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    loadPlanets();
+  }, [loadPlanets]);
 
   // Unified 2D simulation loop driving both SVG orbit animation and live telemetry
   useEffect(() => {
-    if (!isPlaying) return undefined;
+    if (!isPlaying || catalogStatus !== 'ready') return undefined;
 
     let frameId = null;
     let lastTimestamp = null;
@@ -74,7 +112,7 @@ export default function PlanetLabPage({ onBackToHome, onOpenSolarPlayground }) {
         window.cancelAnimationFrame(frameId);
       }
     };
-  }, [isPlaying, params, speedMultiplier]);
+  }, [catalogStatus, isPlaying, params, speedMultiplier]);
 
   const handleSelectPlanet = (planetId) => {
     const nextPlanet =
@@ -130,7 +168,7 @@ export default function PlanetLabPage({ onBackToHome, onOpenSolarPlayground }) {
       : [...customPlanets, savedPlanet];
 
     setCustomPlanets(nextCustomPlanets);
-    saveCustomPlanets(nextCustomPlanets);
+    saveCustomPlanets(nextCustomPlanets, user?.id);
 
     const nextDefaults = getDefaultExperimentParams(savedPlanet);
     setSelectedPlanetId(savedPlanet.id);
@@ -143,10 +181,10 @@ export default function PlanetLabPage({ onBackToHome, onOpenSolarPlayground }) {
   const handleDeleteCustomPlanet = (planetId) => {
     const nextCustomPlanets = customPlanets.filter((p) => p.id !== planetId);
     setCustomPlanets(nextCustomPlanets);
-    saveCustomPlanets(nextCustomPlanets);
+    saveCustomPlanets(nextCustomPlanets, user?.id);
 
     if (selectedPlanetId === planetId) {
-      const fallback = PLANETS_DATA[2];
+      const fallback = planets.find((planet) => planet.id === 'earth') || planets[0] || PLANETS_DATA[2];
       const fallbackDefaults = getDefaultExperimentParams(fallback);
       setSelectedPlanetId(fallback.id);
       setParams(fallbackDefaults);
@@ -163,6 +201,54 @@ export default function PlanetLabPage({ onBackToHome, onOpenSolarPlayground }) {
   };
 
   const experiment = evaluatePlanetExperiment(selectedPlanet, params);
+
+  const handleSaveExperiment = async () => {
+    setIsSaving(true);
+    setSaveMessage('');
+    setSaveError('');
+    const summary = `Completed a Planet Lab simulation for ${selectedPlanet.name}.`;
+    const metrics = { planetId: selectedPlanet.id, params, result: experiment.modifiedOrbit };
+    try {
+      const { item: attempt } = await apiRequest('/api/kid/experiments', {
+        method: 'POST',
+        body: JSON.stringify({
+          labName: 'Planet Lab',
+          activityTitle: `${selectedPlanet.name} gravity and orbit test`,
+          summary: '',
+          status: 'started',
+          metrics,
+        }),
+      });
+      if (!attempt?._id) throw new Error('The Planet Lab attempt could not be started.');
+      await apiRequest(`/api/kid/experiments/${attempt._id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'completed', summary, metrics }),
+      });
+      setSaveMessage('Completed Planet Lab activity saved to your account.');
+    } catch (error) {
+      setSaveError(error.message || 'Could not save this experiment.');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (catalogStatus !== 'ready') {
+    return (
+      <div className="planet-lab-page">
+        <div className="container">
+          {catalogStatus === 'loading' ? (
+            <p role="status">Loading planet catalog…</p>
+          ) : (
+            <div className="auth-error" role="alert">
+              <p>{catalogStatus === 'empty' ? 'No active planets are saved in the space catalog yet.' : catalogError}</p>
+              <button type="button" className="admin-btn-ghost" onClick={loadPlanets}>Try again</button>
+            </div>
+          )}
+          <button type="button" className="btn-back-home" onClick={onBackToHome}>Back to Home</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="planet-lab-page">
@@ -265,6 +351,14 @@ export default function PlanetLabPage({ onBackToHome, onOpenSolarPlayground }) {
           mode={mode}
           onResetToOriginal={handleResetToOriginal}
         />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', margin: '1rem 0' }}>
+          <button type="button" className="admin-btn-primary" disabled={isSaving} onClick={handleSaveExperiment}>
+            {isSaving ? 'Saving…' : 'Save This Experiment'}
+          </button>
+          {saveMessage && <span role="status">{saveMessage}</span>}
+          {saveError && <span className="auth-error" role="alert">{saveError}</span>}
+        </div>
 
         <PlanetLearningPanel
           planet={selectedPlanet}

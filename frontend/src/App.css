@@ -12,3 +12,20 @@
 .main-content:focus {
   outline: none;
 }
+
+.auth-success-toast {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  z-index: 130;
+  max-width: min(92vw, 34rem);
+  transform: translateX(-50%);
+  padding: 0.75rem 1.1rem;
+  border: 1px solid rgba(103, 232, 249, 0.55);
+  border-radius: 999px;
+  background: rgba(8, 24, 48, 0.96);
+  box-shadow: 0 12px 32px rgba(3, 6, 24, 0.4);
+  color: #a5f3fc;
+  font-weight: 700;
+  text-align: center;
+}

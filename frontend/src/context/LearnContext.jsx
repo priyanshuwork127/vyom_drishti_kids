@@ -1,214 +1,143 @@
-import { createContext, useContext, useMemo, useState } from 'react';
-import {
-  INITIAL_LEARNING_MODULES,
-  INITIAL_SPACE_UPDATES,
-} from '../data/learnDemoData';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useAuth } from './AuthContext';
+import { apiRequest, getStoredToken } from '../services/apiClient';
+import { INITIAL_LEARNING_MODULES, INITIAL_SPACE_UPDATES } from '../data/learnDemoData';
 
 const LearnContext = createContext(null);
+const DEMO_COMPLETED_LESSONS = ['les-solar-intro'];
+
+function normalizeModule(module) {
+  return {
+    ...module,
+    id: String(module._id || module.id),
+    lessons: (module.lessons || []).map((lesson) => ({
+      ...lesson,
+      completed: Boolean(lesson.completed),
+    })),
+  };
+}
+
+function normalizeUpdate(update) {
+  return { ...update, id: String(update._id || update.id) };
+}
 
 export function LearnProvider({ children }) {
-  const [spaceUpdates, setSpaceUpdates] = useState(INITIAL_SPACE_UPDATES);
-  const [modules, setModules] = useState(INITIAL_LEARNING_MODULES);
+  const { user } = useAuth();
+  const isKid = user?.role === 'kid';
+  const isDemo = getStoredToken()?.startsWith('demo-token-') || false;
+  const [spaceUpdates, setSpaceUpdates] = useState(isDemo ? INITIAL_SPACE_UPDATES : []);
+  const [modules, setModules] = useState(isDemo ? INITIAL_LEARNING_MODULES : []);
+  const [completedLessonIds, setCompletedLessonIds] = useState(isDemo ? DEMO_COMPLETED_LESSONS : []);
+  const [savedArticleIds, setSavedArticleIds] = useState([]);
+  const [lastLessonRef, setLastLessonRef] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [operationError, setOperationError] = useState('');
+  const [operationSuccess, setOperationSuccess] = useState('');
 
-  // Kid frontend demonstration progress state
-  const [completedLessonIds, setCompletedLessonIds] = useState(['les-solar-intro']);
-  const [savedArticleIds, setSavedArticleIds] = useState(['upd-jwst-exoplanet']);
-  const [lastLessonRef, setLastLessonRef] = useState({
-    moduleId: 'mod-planet-basics',
-    lessonId: 'les-rocky-worlds',
-  });
+  const refreshLearning = useCallback(async () => {
+    if (!isKid || isDemo) return;
+    setLoading(true);
+    setError('');
+    setModules([]);
+    setSpaceUpdates([]);
+    setCompletedLessonIds([]);
+    try {
+      const [modulesData, updatesData, progressData] = await Promise.all([
+        apiRequest('/api/kid/learning/modules'),
+        apiRequest('/api/kid/learning/updates'),
+        apiRequest('/api/kid/learning/progress'),
+      ]);
+      setModules((modulesData.items || []).map(normalizeModule));
+      setSpaceUpdates((updatesData.items || []).map(normalizeUpdate));
+      const completed = (progressData.items || []).map((item) => item.lessonId);
+      setCompletedLessonIds(completed);
+    } catch (requestError) {
+      setModules([]);
+      setSpaceUpdates([]);
+      setCompletedLessonIds([]);
+      setError(requestError.message || 'Could not load learning content.');
+    } finally {
+      setLoading(false);
+    }
+  }, [isKid, isDemo]);
 
-  // Published-only views for Kid Dashboard & Space Academy
+  useEffect(() => {
+    if (isKid && !isDemo) refreshLearning();
+    else if (isDemo && isKid) {
+      setModules(INITIAL_LEARNING_MODULES);
+      setSpaceUpdates(INITIAL_SPACE_UPDATES);
+      setCompletedLessonIds(DEMO_COMPLETED_LESSONS);
+      setError('');
+    } else {
+      setModules([]);
+      setSpaceUpdates([]);
+      setCompletedLessonIds([]);
+    }
+  }, [isKid, isDemo, refreshLearning, user?.id]);
+
   const publishedUpdates = useMemo(
-    () => spaceUpdates.filter((u) => u.status === 'published'),
+    () => spaceUpdates.filter((update) => update.status === 'published'),
     [spaceUpdates]
   );
-
   const publishedModules = useMemo(
-    () =>
-      modules
-        .filter((m) => m.status === 'published')
-        .map((m) => ({
-          ...m,
-          lessons: [...m.lessons]
-            .filter((l) => l.status === 'published')
-            .sort((a, b) => a.order - b.order),
-        })),
+    () => modules
+      .filter((module) => module.status === 'published')
+      .map((module) => ({
+        ...module,
+        lessons: (module.lessons || [])
+          .filter((lesson) => lesson.status === 'published')
+          .sort((a, b) => a.order - b.order),
+      })),
     [modules]
   );
 
-  // Kid actions
-  const markLessonComplete = (lessonId) => {
-    setCompletedLessonIds((prev) =>
-      prev.includes(lessonId) ? prev : [...prev, lessonId]
-    );
+  const markLessonComplete = useCallback(async (moduleId, lessonId) => {
+    if (!moduleId || !lessonId) return false;
+    setOperationError('');
+    setOperationSuccess('');
+    if (isDemo) {
+      setCompletedLessonIds((previous) => previous.includes(lessonId) ? previous : [...previous, lessonId]);
+      setOperationSuccess('Lesson completion saved for this demo session.');
+      return true;
+    }
+    try {
+      await apiRequest(`/api/kid/learning/modules/${encodeURIComponent(moduleId)}/lessons/${encodeURIComponent(lessonId)}/complete`, { method: 'POST' });
+      setCompletedLessonIds((previous) => previous.includes(lessonId) ? previous : [...previous, lessonId]);
+      setOperationSuccess('Lesson completion saved.');
+      return true;
+    } catch (requestError) {
+      setOperationError(requestError.message || 'Could not save lesson completion.');
+      return false;
+    }
+  }, [isDemo]);
+
+  const toggleSaveArticle = useCallback((articleId) => {
+    setSavedArticleIds((previous) => previous.includes(articleId)
+      ? previous.filter((id) => id !== articleId)
+      : [...previous, articleId]);
+  }, []);
+
+  const value = {
+    spaceUpdates,
+    modules,
+    publishedUpdates,
+    publishedModules,
+    completedLessonIds,
+    savedArticleIds,
+    lastLessonRef,
+    setLastLessonRef,
+    markLessonComplete,
+    toggleSaveArticle,
+    loading,
+    error,
+    isDemo,
+    operationError,
+    operationSuccess,
+    refreshLearning,
   };
 
-  const toggleSaveArticle = (articleId) => {
-    setSavedArticleIds((prev) =>
-      prev.includes(articleId)
-        ? prev.filter((id) => id !== articleId)
-        : [...prev, articleId]
-    );
-  };
-
-  // Admin: Space Updates CRUD
-  const addSpaceUpdate = (payload) => {
-    const newItem = {
-      ...payload,
-      id: `upd-${Date.now()}`,
-      publicationDate: payload.publicationDate || new Date().toISOString().slice(0, 10),
-    };
-    setSpaceUpdates((prev) => [newItem, ...prev]);
-    return newItem;
-  };
-
-  const updateSpaceUpdate = (id, payload) => {
-    setSpaceUpdates((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, ...payload } : item))
-    );
-  };
-
-  const deleteSpaceUpdate = (id) => {
-    setSpaceUpdates((prev) => prev.filter((item) => item.id !== id));
-    setSavedArticleIds((prev) => prev.filter((savedId) => savedId !== id));
-  };
-
-  const togglePublishUpdate = (id) => {
-    setSpaceUpdates((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? { ...item, status: item.status === 'published' ? 'draft' : 'published' }
-          : item
-      )
-    );
-  };
-
-  // Admin: Learning Modules CRUD
-  const addModule = (payload) => {
-    const newModule = {
-      ...payload,
-      id: `mod-${Date.now()}`,
-      updatedAt: new Date().toISOString().slice(0, 10),
-      lessons: payload.lessons || [],
-    };
-    setModules((prev) => [newModule, ...prev]);
-    return newModule;
-  };
-
-  const updateModule = (id, payload) => {
-    setModules((prev) =>
-      prev.map((m) =>
-        m.id === id
-          ? { ...m, ...payload, updatedAt: new Date().toISOString().slice(0, 10) }
-          : m
-      )
-    );
-  };
-
-  const deleteModule = (id) => {
-    setModules((prev) => prev.filter((m) => m.id !== id));
-  };
-
-  const togglePublishModule = (id) => {
-    setModules((prev) =>
-      prev.map((m) =>
-        m.id === id
-          ? {
-              ...m,
-              status: m.status === 'published' ? 'draft' : 'published',
-              updatedAt: new Date().toISOString().slice(0, 10),
-            }
-          : m
-      )
-    );
-  };
-
-  // Admin: Lesson CRUD + ordering inside a module
-  const saveLesson = (moduleId, lessonPayload) => {
-    setModules((prev) =>
-      prev.map((m) => {
-        if (m.id !== moduleId) return m;
-        const exists = m.lessons.some((l) => l.id === lessonPayload.id);
-        const nextLessons = exists
-          ? m.lessons.map((l) => (l.id === lessonPayload.id ? { ...l, ...lessonPayload } : l))
-          : [
-              ...m.lessons,
-              {
-                ...lessonPayload,
-                id: `les-${Date.now()}`,
-                order: m.lessons.length + 1,
-              },
-            ];
-        return {
-          ...m,
-          lessons: nextLessons.sort((a, b) => a.order - b.order),
-          updatedAt: new Date().toISOString().slice(0, 10),
-        };
-      })
-    );
-  };
-
-  const deleteLesson = (moduleId, lessonId) => {
-    setModules((prev) =>
-      prev.map((m) => {
-        if (m.id !== moduleId) return m;
-        const filtered = m.lessons
-          .filter((l) => l.id !== lessonId)
-          .map((l, idx) => ({ ...l, order: idx + 1 }));
-        return { ...m, lessons: filtered };
-      })
-    );
-  };
-
-  const moveLessonOrder = (moduleId, lessonId, direction) => {
-    setModules((prev) =>
-      prev.map((m) => {
-        if (m.id !== moduleId) return m;
-        const sorted = [...m.lessons].sort((a, b) => a.order - b.order);
-        const idx = sorted.findIndex((l) => l.id === lessonId);
-        const targetIdx = direction === 'up' ? idx - 1 : idx + 1;
-        if (idx < 0 || targetIdx < 0 || targetIdx >= sorted.length) return m;
-        const copy = [...sorted];
-        const [moved] = copy.splice(idx, 1);
-        copy.splice(targetIdx, 0, moved);
-        return {
-          ...m,
-          lessons: copy.map((l, i) => ({ ...l, order: i + 1 })),
-        };
-      })
-    );
-  };
-
-  return (
-    <LearnContext.Provider
-      value={{
-        spaceUpdates,
-        modules,
-        publishedUpdates,
-        publishedModules,
-        completedLessonIds,
-        savedArticleIds,
-        lastLessonRef,
-        setLastLessonRef,
-        markLessonComplete,
-        toggleSaveArticle,
-        addSpaceUpdate,
-        updateSpaceUpdate,
-        deleteSpaceUpdate,
-        togglePublishUpdate,
-        addModule,
-        updateModule,
-        deleteModule,
-        togglePublishModule,
-        saveLesson,
-        deleteLesson,
-        moveLessonOrder,
-      }}
-    >
-      {children}
-    </LearnContext.Provider>
-  );
+  return <LearnContext.Provider value={value}>{children}</LearnContext.Provider>;
 }
 
 export function useLearn() {
@@ -216,4 +145,3 @@ export function useLearn() {
   if (!ctx) throw new Error('useLearn must be used inside LearnProvider');
   return ctx;
 }
-

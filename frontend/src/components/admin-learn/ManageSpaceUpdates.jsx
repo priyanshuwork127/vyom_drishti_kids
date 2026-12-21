@@ -45,12 +45,14 @@ export default function ManageSpaceUpdates({
           setIsCreating(false);
           setEditingItem(null);
         }}
-        onSave={(payload) => {
+        onSave={async (payload) => {
+          let saved;
           if (editingItem) {
-            onUpdateItem(editingItem.id, payload);
+            saved = await onUpdateItem(editingItem.id, payload);
           } else {
-            onAddUpdate(payload);
+            saved = await onAddUpdate(payload);
           }
+          if (saved === false) return;
           setIsCreating(false);
           setEditingItem(null);
         }}
@@ -122,7 +124,9 @@ export default function ManageSpaceUpdates({
                     <button
                       type="button"
                       className="admin-btn-danger"
-                      onClick={() => onDeleteUpdate(item.id)}
+                      onClick={() => {
+                        if (window.confirm(`Delete “${item.title}”?`)) onDeleteUpdate(item.id);
+                      }}
                       aria-label={`Delete ${item.title}`}
                     >
                       <Trash2 size={13} />

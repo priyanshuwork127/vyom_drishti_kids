@@ -1,5 +1,6 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const { requireAuth, signAuthToken } = require('../middleware/auth');
 
@@ -26,6 +27,7 @@ router.post('/register', async (req, res) => {
     const email = String(req.body?.email || '').trim().toLowerCase();
     const password = String(req.body?.password || '');
     const avatar = String(req.body?.avatar || 'astronaut-blue').trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const ageGroup = ['6-8', '9-11', '12-14', 'other'].includes(req.body?.ageGroup)
       ? req.body.ageGroup
       : '9-11';
@@ -33,11 +35,16 @@ router.post('/register', async (req, res) => {
     if (name.length < 2 || name.length > 40) {
       return res.status(400).json({ message: 'Name must be between 2 and 40 characters.' });
     }
-    if (!email || email.length < 3 || email.length > 100) {
-      return res.status(400).json({ message: 'Please provide a valid email or username.' });
+    if (email.length > 100 || !emailPattern.test(email)) {
+      return res.status(400).json({ message: 'Please provide a valid email address.' });
     }
     if (password.length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters.' });
+    }
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        message: 'Registration is temporarily unavailable. Please try again later.',
+      });
     }
 
     const existing = await User.findOne({ email });
@@ -63,7 +70,28 @@ router.post('/register', async (req, res) => {
       user: sanitizeUser(user),
     });
   } catch (error) {
-    return res.status(500).json({ message: 'Registration failed.', error: error.message });
+    if (error?.code === 11000) {
+      return res.status(409).json({
+        message: 'An account with this email already exists.',
+      });
+    }
+    if (
+      mongoose.connection.readyState !== 1 ||
+      ['MongoNetworkError', 'MongoServerSelectionError', 'MongooseServerSelectionError'].includes(
+        error?.name
+      )
+    ) {
+      return res.status(503).json({
+        message: 'Registration is temporarily unavailable. Please try again later.',
+      });
+    }
+    if (error?.name === 'ValidationError') {
+      return res.status(400).json({ message: error.message });
+    }
+    console.error('[AUTH] Kid registration failed:', error);
+    return res.status(500).json({
+      message: 'Registration failed. Please try again later.',
+    });
   }
 });
 

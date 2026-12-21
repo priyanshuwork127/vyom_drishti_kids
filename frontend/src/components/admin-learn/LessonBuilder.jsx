@@ -101,13 +101,14 @@ export default function LessonBuilder({
     };
   };
 
-  const handleSave = (status) => {
+  const handleSave = async (status) => {
     if (!title.trim() || !introduction.trim() || !bodyText.trim()) {
       setError('Lesson title, introduction, and text content are required.');
       return;
     }
     setError('');
-    onSaveLesson(moduleItem.id, buildLessonPayload(status));
+    const saved = await onSaveLesson(moduleItem.id, buildLessonPayload(status));
+    if (saved === false) return;
     setEditingLesson(null);
     setIsAdding(false);
   };
@@ -336,7 +337,9 @@ export default function LessonBuilder({
                     <button
                       type="button"
                       className="admin-btn-danger"
-                      onClick={() => onDeleteLesson(moduleItem.id, lesson.id)}
+                      onClick={() => {
+                        if (window.confirm(`Delete lesson “${lesson.title}”?`)) onDeleteLesson(moduleItem.id, lesson.id);
+                      }}
                       aria-label={`Delete ${lesson.title}`}
                     >
                       <Trash2 size={13} />

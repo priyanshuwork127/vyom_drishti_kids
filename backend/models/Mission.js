@@ -37,6 +37,13 @@ const missionSchema = new mongoose.Schema(
       max: 10,
       default: 3,
     },
+    pointsReward: {
+      type: Number,
+      min: 0,
+      max: 10000,
+      default: 0,
+      validate: Number.isInteger,
+    },
     rewardBadgeId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Badge',

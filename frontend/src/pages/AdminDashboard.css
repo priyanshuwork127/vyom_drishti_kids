@@ -1,5 +1,5 @@
 .admin-page-wrap {
-  min-height: calc(100vh - 76px);
+  min-height: 100vh;
   background: #0f172a;
   color: #e2e8f0;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -76,6 +76,19 @@
   background: #2563eb;
   color: #ffffff;
   font-weight: 600;
+}
+
+.admin-logout-btn {
+  margin-top: 0.75rem;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
+.admin-logout-btn:hover,
+.admin-header-logout:hover {
+  background: rgba(185, 28, 28, 0.24);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #fff;
 }
 
 .admin-main {
@@ -280,6 +293,26 @@
   gap: 0.75rem;
 }
 
+.admin-success-message,
+.admin-loading-message {
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.admin-success-message {
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.12);
+  color: #a7f3d0;
+}
+
+.admin-loading-message {
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  background: rgba(37, 99, 235, 0.12);
+  color: #bfdbfe;
+}
+
 @media (max-width: 980px) {
   .admin-layout {
     grid-template-columns: 1fr;
@@ -287,6 +320,15 @@
 
   .admin-sidebar {
     position: static;
+  }
+
+  .admin-nav-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  }
+
+  .admin-nav-btn {
+    min-height: 44px;
   }
 
   .admin-kpi-grid {

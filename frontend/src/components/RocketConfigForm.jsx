@@ -1,11 +1,4 @@
 import { RotateCcw, Wrench } from 'lucide-react';
-import {
-  ROCKET_BODY_TYPES,
-  ROCKET_COLORS,
-  ROCKET_ENGINE_TYPES,
-  ROCKET_FUEL_TYPES,
-  ROCKET_PRESETS,
-} from '../data/rocketsData';
 import './RocketConfigForm.css';
 
 export default function RocketConfigForm({
@@ -15,6 +8,11 @@ export default function RocketConfigForm({
   onSelectEngine,
   onApplyPreset,
   onResetConfig,
+  bodyTypes,
+  engineTypes,
+  fuelTypes,
+  colors,
+  presets,
 }) {
   const { parts, validation } = performance;
   const { bodyType, engineType } = parts;
@@ -45,7 +43,7 @@ export default function RocketConfigForm({
 
       <div className="rocket-presets-row" aria-label="Educational rocket presets">
         <span className="rocket-presets-label">Presets:</span>
-        {ROCKET_PRESETS.map((preset) => (
+        {presets.map((preset) => (
           <button
             key={preset.id}
             type="button"
@@ -83,7 +81,7 @@ export default function RocketConfigForm({
               <span className="rocket-field-unit">{config.color}</span>
             </div>
             <div className="color-swatches-row">
-              {ROCKET_COLORS.map((swatch) => {
+              {colors.map((swatch) => {
                 const active =
                   String(config.color).toLowerCase() === swatch.hex.toLowerCase();
                 return (
@@ -117,7 +115,7 @@ export default function RocketConfigForm({
             </span>
           </div>
           <div className="rocket-body-cards" role="radiogroup" aria-label="Rocket body type">
-            {ROCKET_BODY_TYPES.map((body) => {
+            {bodyTypes.map((body) => {
               const active = body.id === config.bodyTypeId;
               return (
                 <button
@@ -152,7 +150,7 @@ export default function RocketConfigForm({
               value={config.engineTypeId}
               onChange={(e) => onSelectEngine(e.target.value)}
             >
-              {ROCKET_ENGINE_TYPES.map((eng) => (
+              {engineTypes.map((eng) => (
                 <option key={eng.id} value={eng.id}>
                   {eng.name}
                 </option>
@@ -238,7 +236,7 @@ export default function RocketConfigForm({
               value={config.fuelTypeId}
               onChange={(e) => onChangeField('fuelTypeId', e.target.value)}
             >
-              {ROCKET_FUEL_TYPES.map((fuel) => (
+              {fuelTypes.map((fuel) => (
                 <option key={fuel.id} value={fuel.id}>
                   {fuel.name}
                 </option>

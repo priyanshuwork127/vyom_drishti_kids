@@ -1,0 +1,95 @@
+.brand-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  color: #f4f2ff;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(67, 55, 142, 0.3), transparent 42%),
+    radial-gradient(ellipse at 16% 12%, rgba(106, 81, 194, 0.12), transparent 34%),
+    #080b1b;
+}
+
+.brand-loading-screen::before,
+.brand-loading-screen::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+}
+
+.brand-loading-screen::before {
+  opacity: 0.56;
+  background-image:
+    radial-gradient(1px 1px at 12% 21%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 79% 16%, #c4b8ff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 88% 73%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 20% 79%, #c4b8ff 60%, transparent),
+    radial-gradient(1px 1px at 57% 9%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 70% 91%, #fff 60%, transparent);
+  background-size: 310px 280px;
+}
+
+.brand-loading-screen::after {
+  background: radial-gradient(ellipse at center, transparent 30%, rgba(3, 5, 15, 0.48) 100%);
+}
+
+.brand-loading-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(100%, 520px);
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+  animation: brand-loading-enter 500ms ease-out both;
+}
+
+.brand-loading-logo {
+  display: block;
+  width: min(100%, 380px);
+  height: auto;
+  max-height: min(46vh, 380px);
+  object-fit: contain;
+  filter: drop-shadow(0 14px 36px rgba(106, 82, 214, 0.24));
+}
+
+.brand-loading-indicator {
+  width: 28px;
+  height: 28px;
+  border: 2px solid rgba(202, 193, 255, 0.24);
+  border-top-color: #b7a4ff;
+  border-radius: 50%;
+  animation: brand-loading-spin 850ms linear infinite;
+}
+
+.brand-loading-label {
+  color: rgba(232, 228, 255, 0.78);
+  font-size: 0.9rem;
+  letter-spacing: 0.035em;
+}
+
+@keyframes brand-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes brand-loading-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+  .brand-loading-content { gap: 16px; }
+  .brand-loading-logo { width: min(100%, 300px); max-height: 40vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-loading-content,
+  .brand-loading-indicator { animation-duration: 0.01ms; }
+}

@@ -84,7 +84,8 @@ export default function ExperimentWorkspace({ experiment, onBack }) {
           <button
             type="button"
             className="exp-primary-btn"
-            onClick={() => toggleExperimentCompleted(experiment.id)}
+            disabled={isCompleted}
+            onClick={() => toggleExperimentCompleted(experiment.id, summary)}
           >
             <CheckCircle2 size={16} aria-hidden="true" />
             <span>{isCompleted ? 'Completed!' : 'Mark Complete'}</span>

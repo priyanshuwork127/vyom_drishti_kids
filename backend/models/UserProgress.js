@@ -17,6 +17,15 @@ const userProgressSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    pointsAwarded: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    completedActivityIds: {
+      type: [{ type: mongoose.Schema.Types.ObjectId }],
+      default: [],
+    },
     isCompleted: {
       type: Boolean,
       default: false,
@@ -35,6 +44,13 @@ const userProgressSchema = new mongoose.Schema(
 );
 
 userProgressSchema.index({ userId: 1, missionId: 1 }, { unique: true });
+userProgressSchema.index(
+  { userId: 1, earnedBadgeId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { earnedBadgeId: { $type: 'objectId' } },
+  }
+);
 
 module.exports = mongoose.model('UserProgress', userProgressSchema);
 

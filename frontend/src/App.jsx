@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LABS_DATA } from './data/homeData';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
@@ -17,6 +17,8 @@ import KidDashboard from './pages/KidDashboard';
 import LearnPage from './pages/LearnPage';
 import ExperimentsPage from './pages/ExperimentsPage';
 import AuthModal from './components/AuthModal';
+import BrandLoadingScreen from './components/BrandLoadingScreen';
+import WelcomePage from './components/WelcomePage';
 import { useAuth } from './context/AuthContext';
 import './App.css';
 
@@ -33,6 +35,14 @@ export default function App() {
   const [activeNavId, setActiveNavId] = useState('home');
   const [selectedLab, setSelectedLab] = useState(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [authSuccessMessage, setAuthSuccessMessage] = useState('');
+  const [authScreen, setAuthScreen] = useState('welcome');
+
+  useEffect(() => {
+    if (!authSuccessMessage) return undefined;
+    const timeoutId = window.setTimeout(() => setAuthSuccessMessage(''), 5000);
+    return () => window.clearTimeout(timeoutId);
+  }, [authSuccessMessage]);
 
   const goHome = (targetSectionId = null) => {
     setSelectedLab(null);
@@ -206,27 +216,64 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleAuthSuccess = (loggedInUser) => {
+  const handleAuthSuccess = (loggedInUser, successMessage = '') => {
     setIsAuthOpen(false);
+    setAuthScreen('welcome');
+    setAuthSuccessMessage(successMessage);
     openDashboardForRole(loggedInUser);
   };
 
   const handleLogout = async () => {
     await logout();
+    setAuthScreen('welcome');
     goHome();
   };
 
   if (authLoading) {
+    return <BrandLoadingScreen />;
+  }
+
+  if (!user) {
+    if (authScreen === 'welcome') {
+      return (
+        <WelcomePage
+          onLogin={() => setAuthScreen('login')}
+          onSignUp={() => setAuthScreen('register')}
+        />
+      );
+    }
+
     return (
-      <div className="app-shell" style={{ justifyContent: 'center', alignItems: 'center' }}>
-        <p style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', color: '#a5f3fc' }}>
-          Loading Vyom Drishti...
-        </p>
+      <div className="app-shell">
+        <AuthModal
+          key={authScreen}
+          isGate
+          isPage
+          initialMode={authScreen}
+          onBackToWelcome={() => setAuthScreen('welcome')}
+          onSuccess={handleAuthSuccess}
+        />
       </div>
     );
   }
 
-  if (!user) {
+  if (user.role === 'admin') {
+    return (
+      <div className="app-shell admin-app-shell">
+        <a className="skip-link" href="#admin-main-content">
+          Skip to admin content
+        </a>
+        {authSuccessMessage && (
+          <div className="auth-success-toast" role="status" aria-live="polite">
+            {authSuccessMessage}
+          </div>
+        )}
+        <AdminDashboard onLogout={handleLogout} />
+      </div>
+    );
+  }
+
+  if (user.role !== 'kid') {
     return (
       <div className="app-shell">
         <AuthModal isGate onSuccess={handleAuthSuccess} />
@@ -239,6 +286,11 @@ export default function App() {
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
+      {authSuccessMessage && (
+        <div className="auth-success-toast" role="status" aria-live="polite">
+          {authSuccessMessage}
+        </div>
+      )}
 
       <Navbar
         activeNavId={activeNavId}
@@ -251,9 +303,7 @@ export default function App() {
       />
 
       <main id="main-content" className="main-content" tabIndex={-1}>
-        {currentPage === 'admin-dashboard' && user?.role === 'admin' ? (
-          <AdminDashboard onBackToHome={() => goHome()} />
-        ) : currentPage === 'kid-dashboard' && user?.role === 'kid' ? (
+        {currentPage === 'kid-dashboard' && user.role === 'kid' ? (
           <KidDashboard
             onOpenPlanetLab={openPlanetLab}
             onOpenSatelliteLab={openSatelliteLab}

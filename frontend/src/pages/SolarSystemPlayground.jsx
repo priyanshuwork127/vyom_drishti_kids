@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Orbit } from 'lucide-react';
 import { PLANETS_DATA } from '../data/planetsData';
+import { fetchSpaceCatalog } from '../services/spaceCatalogService';
+import { apiRequest } from '../services/apiClient';
+import { useAuth } from '../context/AuthContext';
 import { loadCustomPlanets, saveCustomPlanets } from '../data/customPlanetsStorage';
 import {
   BASE_SIM_SECONDS_PER_REAL_SEC,
@@ -33,7 +36,12 @@ export default function SolarSystemPlayground({
   onBackToPlanetLab,
   embedded = false,
 }) {
+  const { user } = useAuth();
   const [initialBodies] = useState(() => createSolarSystemBodies(PLANETS_DATA));
+  const [catalogPlanets, setCatalogPlanets] = useState([]);
+  const [catalogStatus, setCatalogStatus] = useState('loading');
+  const [catalogError, setCatalogError] = useState('');
+  const [retryCatalog, setRetryCatalog] = useState(0);
 
   const bodiesRef = useRef(initialBodies);
   const elapsedSecondsRef = useRef(0);
@@ -56,9 +64,40 @@ export default function SolarSystemPlayground({
   const [editRevision, setEditRevision] = useState(0);
   const [activeExperimentId, setActiveExperimentId] = useState(null);
 
-  const [savedCustomPlanets, setSavedCustomPlanets] = useState(loadCustomPlanets);
+  const [savedCustomPlanets, setSavedCustomPlanets] = useState(() => loadCustomPlanets(user?.id));
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
+  const [snapshotSaving, setSnapshotSaving] = useState(false);
+  const [snapshotMessage, setSnapshotMessage] = useState('');
+  const [snapshotError, setSnapshotError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    setCatalogStatus('loading');
+    fetchSpaceCatalog('planet').then((items) => {
+      if (!active) return;
+      if (!items.length) {
+        setCatalogPlanets([]);
+        setCatalogStatus('empty');
+        return;
+      }
+      const bodies = createSolarSystemBodies(items);
+      setCatalogPlanets(items);
+      bodiesRef.current = bodies;
+      elapsedSecondsRef.current = 0;
+      setUiSnapshot({ bodies: cloneBodiesSnapshot(bodies), elapsedSeconds: 0 });
+      setSavedSnapshot({ bodies: cloneBodiesSnapshot(bodies), elapsedSeconds: 0 });
+      setSelectedBodyId('earth');
+      setCatalogError('');
+      setCatalogStatus('ready');
+    }).catch((error) => {
+      if (!active) return;
+      setCatalogPlanets([]);
+      setCatalogError(error.message || 'Could not load the active planet catalog.');
+      setCatalogStatus('error');
+    });
+    return () => { active = false; };
+  }, [retryCatalog]);
 
   const syncUiAndCanvas = useCallback((bumpRevision = false) => {
     setUiSnapshot({
@@ -77,7 +116,7 @@ export default function SolarSystemPlayground({
 
   // Main requestAnimationFrame N-body physics + canvas render loop
   useEffect(() => {
-    if (!isPlaying) return undefined;
+    if (!isPlaying || catalogStatus !== 'ready') return undefined;
 
     let frameId = null;
     let lastTimestamp = null;
@@ -115,7 +154,7 @@ export default function SolarSystemPlayground({
         window.cancelAnimationFrame(frameId);
       }
     };
-  }, [isPlaying, speedMultiplier]);
+  }, [isPlaying, speedMultiplier, catalogStatus]);
 
   const handleTogglePlay = () => {
     setIsPlaying((prev) => {
@@ -127,7 +166,7 @@ export default function SolarSystemPlayground({
   };
 
   const handleResetToDefault = () => {
-    const fresh = createSolarSystemBodies(PLANETS_DATA);
+    const fresh = createSolarSystemBodies(catalogPlanets);
     bodiesRef.current = fresh;
     elapsedSecondsRef.current = 0;
     setSelectedBodyId('earth');
@@ -135,11 +174,36 @@ export default function SolarSystemPlayground({
     syncUiAndCanvas(true);
   };
 
-  const handleSaveSnapshot = () => {
-    setSavedSnapshot({
+  const handleSaveSnapshot = async () => {
+    if (snapshotSaving) return;
+    const snapshot = {
       bodies: cloneBodiesSnapshot(bodiesRef.current),
       elapsedSeconds: elapsedSecondsRef.current,
-    });
+    };
+    setSnapshotSaving(true);
+    setSnapshotMessage('');
+    setSnapshotError('');
+    try {
+      await apiRequest('/api/kid/experiments', {
+        method: 'POST',
+        body: JSON.stringify({
+          labName: 'Solar System Playground',
+          activityTitle: 'Saved Solar System Playground',
+          summary: `Saved a playground state after ${Math.round(snapshot.elapsedSeconds)} simulated seconds.`,
+          status: 'saved',
+          metrics: {
+            elapsedSeconds: snapshot.elapsedSeconds,
+            bodies: snapshot.bodies.map(({ id, name, massKg, radiusM, xM, yM, vxMs, vyMs }) => ({ id, name, massKg, radiusM, xM, yM, vxMs, vyMs })),
+          },
+        }),
+      });
+      setSavedSnapshot(snapshot);
+      setSnapshotMessage('Playground experiment saved to your account.');
+    } catch (error) {
+      setSnapshotError(error.message || 'Could not save this playground experiment.');
+    } finally {
+      setSnapshotSaving(false);
+    }
   };
 
   const handleResetToSavedSnapshot = () => {
@@ -209,7 +273,7 @@ export default function SolarSystemPlayground({
   const handleSaveNewCustomPlanet = (savedPlanet) => {
     const nextSaved = [...savedCustomPlanets, savedPlanet];
     setSavedCustomPlanets(nextSaved);
-    saveCustomPlanets(nextSaved);
+    saveCustomPlanets(nextSaved, user?.id);
     addPlanetBodyToSimulation(savedPlanet);
     setIsCreatorOpen(false);
   };
@@ -222,7 +286,7 @@ export default function SolarSystemPlayground({
     }
 
     // Start from clean default solar system so every guided experiment is clear and reproducible
-    let bodies = createSolarSystemBodies(PLANETS_DATA);
+    let bodies = createSolarSystemBodies(catalogPlanets);
     elapsedSecondsRef.current = 0;
 
     if (experimentId === 'heavy-earth') {
@@ -271,6 +335,22 @@ export default function SolarSystemPlayground({
     uiSnapshot.bodies.find((b) => b.id === selectedBodyId) ||
     uiSnapshot.bodies[1] ||
     uiSnapshot.bodies[0];
+
+  if (catalogStatus !== 'ready') {
+    return (
+      <div className={embedded ? '' : 'solar-playground-page'}>
+        <div className={embedded ? '' : 'container'}>
+          {catalogStatus === 'loading' ? <p role="status">Loading active planet catalog…</p> : (
+            <div className="auth-error" role="alert">
+              <p>{catalogStatus === 'empty' ? 'No active planets are available in the catalog.' : catalogError}</p>
+              <button type="button" className="admin-btn-ghost" onClick={() => setRetryCatalog((value) => value + 1)}>Try again</button>
+            </div>
+          )}
+          {!embedded && <button type="button" className="btn-back-home" onClick={onBackToHome}>Back to Home</button>}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={embedded ? '' : 'solar-playground-page'}>
@@ -365,9 +445,12 @@ export default function SolarSystemPlayground({
           savedSnapshot={savedSnapshot}
           currentBodies={uiSnapshot.bodies}
           currentElapsedSeconds={uiSnapshot.elapsedSeconds}
+          isSaving={snapshotSaving}
           onSaveSnapshot={handleSaveSnapshot}
           onResetToSnapshot={handleResetToSavedSnapshot}
         />
+        {snapshotMessage && <p className="kid-feedback-confirm" role="status">{snapshotMessage}</p>}
+        {snapshotError && <p className="auth-error" role="alert">{snapshotError}</p>}
       </div>
 
       {isAddModalOpen && (

@@ -21,7 +21,11 @@ export function setStoredToken(token) {
 
 export async function apiRequest(path, options = {}) {
   const token = getStoredToken();
-  if (token && token.startsWith('demo-token-')) {
+  const isDemoSession = token?.startsWith('demo-token-');
+  const isCredentialRequest =
+    path === '/api/auth/login' || path === '/api/auth/register';
+
+  if (isDemoSession && !isCredentialRequest) {
     return handleDemoApiRequest(path, options, token);
   }
 
@@ -31,14 +35,26 @@ export async function apiRequest(path, options = {}) {
     ...(options.headers || {}),
   };
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new Error('Unable to reach the server. Check your connection and try again.');
+  }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.message || `Request failed (${response.status})`);
+    const message =
+      data.message ||
+      (response.status >= 500
+        ? 'The server is temporarily unavailable. Please try again later.'
+        : `Request failed (${response.status}).`);
+    const error = new Error(message);
+    error.status = response.status;
+    throw error;
   }
   return data;
 }

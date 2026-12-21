@@ -7,6 +7,12 @@ import {
 import { atmosphericDensity, altitudeGravity, atmosphericDrag } from './atmosphere.js';
 import { getSpecificImpulse, calculateFuelFlowRateKgPerSecond } from './fuel.js';
 
+export const DEFAULT_ROCKET_CATALOG = {
+  bodies: ROCKET_BODY_TYPES,
+  engines: ROCKET_ENGINE_TYPES,
+  fuelTypes: ROCKET_FUEL_TYPES,
+};
+
 export const MIN_SAFE_LIFTOFF_TWR = 1.15;
 export const MIN_FUEL_FRACTION = 0.2;
 export const DEFAULT_TARGET_ALTITUDE_M = 100_000;
@@ -16,20 +22,20 @@ function safeNumber(value, fallback = 0) {
   return Number.isFinite(number) ? number : fallback;
 }
 
-export function findRocketParts(config) {
+export function findRocketParts(config, catalog = DEFAULT_ROCKET_CATALOG) {
   const bodyType =
-    ROCKET_BODY_TYPES.find((b) => b.id === config?.bodyTypeId) || null;
+    catalog.bodies.find((b) => b.id === config?.bodyTypeId) || null;
   const engineType =
-    ROCKET_ENGINE_TYPES.find((e) => e.id === config?.engineTypeId) || null;
+    catalog.engines.find((e) => e.id === config?.engineTypeId) || null;
   const fuelType =
-    ROCKET_FUEL_TYPES.find((f) => f.id === config?.fuelTypeId) || null;
+    catalog.fuelTypes.find((f) => f.id === config?.fuelTypeId) || null;
 
   return { bodyType, engineType, fuelType };
 }
 
-export function validateRocketConfig(config) {
+export function validateRocketConfig(config, catalog = DEFAULT_ROCKET_CATALOG) {
   const errors = {};
-  const { bodyType, engineType, fuelType } = findRocketParts(config);
+  const { bodyType, engineType, fuelType } = findRocketParts(config, catalog);
 
   const trimmedName = String(config?.name ?? '').trim();
   if (!trimmedName) {
@@ -75,13 +81,13 @@ export function validateRocketConfig(config) {
  * Computes SI rocket mass breakdown, total thrust, TWR = Thrust / (Mass × g),
  * and multi-factor launch readiness (never relying on TWR alone).
  */
-export function evaluateRocketPerformance(config) {
-  const validation = validateRocketConfig(config);
+export function evaluateRocketPerformance(config, catalog = DEFAULT_ROCKET_CATALOG) {
+  const validation = validateRocketConfig(config, catalog);
   const { bodyType, engineType, fuelType } = validation.parts;
 
-  const safeBody = bodyType || ROCKET_BODY_TYPES[1];
-  const safeEngine = engineType || ROCKET_ENGINE_TYPES[1];
-  const safeFuel = fuelType || ROCKET_FUEL_TYPES[0];
+  const safeBody = bodyType || catalog.bodies[0] || ROCKET_BODY_TYPES[1];
+  const safeEngine = engineType || catalog.engines[0] || ROCKET_ENGINE_TYPES[1];
+  const safeFuel = fuelType || catalog.fuelTypes[0] || ROCKET_FUEL_TYPES[0];
 
   const stages = Math.max(1, Math.min(3, Math.round(Number(config?.stages) || 1)));
   const engineThrustKn = Math.max(0, Number(config?.engineThrustKn) || 0);
@@ -185,8 +191,8 @@ export function evaluateRocketPerformance(config) {
 // ---------------------------------------------------------------------------
 // Lightweight vertical launch physics (independent of React rendering)
 // ---------------------------------------------------------------------------
-export function buildRocketStageModel(config) {
-  const performance = evaluateRocketPerformance(config);
+export function buildRocketStageModel(config, catalog = DEFAULT_ROCKET_CATALOG) {
+  const performance = evaluateRocketPerformance(config, catalog);
   const stages = Math.max(1, Math.min(3, Math.round(safeNumber(config?.stages, 1))));
   const totalFuel = Math.max(0, safeNumber(config?.fuelCapacityKg, 0));
   const configured = Array.isArray(config?.stageConfigs) ? config.stageConfigs : [];
@@ -209,14 +215,14 @@ export function buildRocketStageModel(config) {
   });
 }
 
-export function createLaunchState(config) {
-  const validation = validateRocketConfig(config);
-  const performance = evaluateRocketPerformance(config);
+export function createLaunchState(config, catalog = DEFAULT_ROCKET_CATALOG) {
+  const validation = validateRocketConfig(config, catalog);
+  const performance = evaluateRocketPerformance(config, catalog);
   if (!validation.isValid) {
     return { status: 'failed', outcome: 'Simulation failed due to invalid configuration', positionM: 0, velocityMs: 0, accelerationMs2: 0, thrustN: 0, dragN: 0, densityKgM3: 1.225, massKg: 0, remainingFuelKg: 0, elapsedS: 0, currentStage: 1, stages: [], separationNotice: '', twr: 0, valid: false };
   }
 
-  const stages = buildRocketStageModel(config);
+  const stages = buildRocketStageModel(config, catalog);
   const stageFuel = stages.map((stage) => stage.fuelKg);
   const originalStageFuelTotal = stageFuel.reduce((sum, fuel) => sum + fuel, 0);
   const configuredFuel = Math.max(0, safeNumber(config.fuelCapacityKg, 0));

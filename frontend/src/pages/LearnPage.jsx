@@ -20,6 +20,12 @@ export default function LearnPage({ onBackToHome }) {
     setLastLessonRef,
     markLessonComplete,
     toggleSaveArticle,
+    loading,
+    error,
+    isDemo,
+    operationError,
+    operationSuccess,
+    refreshLearning,
   } = useLearn();
 
   const [view, setView] = useState('home'); // 'home' | 'updates' | 'article' | 'modules' | 'module-detail' | 'lesson' | 'my-learning'
@@ -57,6 +63,15 @@ export default function LearnPage({ onBackToHome }) {
   return (
     <div className="learn-page">
       <div className="container">
+        {loading && <p role="status">Loading published learning content…</p>}
+        {error && (
+          <div className="auth-error" role="alert">
+            <p>{error}</p>
+            <button type="button" className="admin-btn-ghost" onClick={refreshLearning}>Try again</button>
+          </div>
+        )}
+        {operationError && <p className="auth-error" role="alert">{operationError}</p>}
+        {operationSuccess && <p className="kid-feedback-confirm" role="status">{operationSuccess}</p>}
         <div className="learn-topbar">
           <button type="button" className="btn-back-home" onClick={onBackToHome}>
             <ArrowLeft size={17} aria-hidden="true" />
@@ -131,6 +146,7 @@ export default function LearnPage({ onBackToHome }) {
           <SpaceUpdatesPage
             updates={publishedUpdates}
             savedArticleIds={savedArticleIds}
+            isDemo={isDemo}
             onToggleSave={toggleSaveArticle}
             onSelectArticle={openArticle}
           />
@@ -171,7 +187,7 @@ export default function LearnPage({ onBackToHome }) {
             moduleItem={selectedModule}
             lesson={selectedLesson}
             isCompleted={completedLessonIds.includes(selectedLesson?.id)}
-            onMarkComplete={markLessonComplete}
+            onMarkComplete={(lessonId) => markLessonComplete(selectedModule.id, lessonId)}
             onBackToModule={() => setView('module-detail')}
             onSelectLesson={(lesson) => openLesson(selectedModule, lesson)}
           />

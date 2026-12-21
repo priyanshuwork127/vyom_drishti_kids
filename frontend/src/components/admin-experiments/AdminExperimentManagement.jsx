@@ -1,24 +1,40 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Edit3, Eye, Globe, Plus, Trash2 } from 'lucide-react';
 import { EXPERIMENT_CATEGORIES } from '../../data/experimentsDemoData';
-import { useExperiments } from '../../context/ExperimentContext';
+import { apiRequest } from '../../services/apiClient';
 import ExperimentEditor from './ExperimentEditor';
 import ExperimentPreview from './ExperimentPreview';
 
 export default function AdminExperimentManagement() {
-  const {
-    experiments,
-    addExperiment,
-    updateExperiment,
-    deleteExperiment,
-    togglePublishExperiment,
-  } = useExperiments();
+  const [experiments, setExperiments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
 
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [isEditing, setIsEditing] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [previewItem, setPreviewItem] = useState(null);
+
+  const loadExperiments = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await apiRequest('/api/admin/experiment-definitions');
+      setExperiments((data.items || []).map((item) => ({ ...item, id: item._id })));
+    } catch (requestError) {
+      setExperiments([]);
+      setError(requestError.message || 'Could not load experiment catalogue.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadExperiments();
+  }, [loadExperiments]);
 
   const stats = useMemo(() => {
     const published = experiments.filter((e) => e.status === 'published').length;
@@ -41,14 +57,58 @@ export default function AdminExperimentManagement() {
     [experiments, categoryFilter, statusFilter]
   );
 
-  const handleSave = (formData) => {
-    if (editingItem) {
-      updateExperiment(editingItem.id, formData);
-    } else {
-      addExperiment(formData);
+  const handleSave = async (formData) => {
+    setSaving(true);
+    setError('');
+    setSuccess('');
+    try {
+      await apiRequest(
+        editingItem
+          ? `/api/admin/experiment-definitions/${editingItem.id}`
+          : '/api/admin/experiment-definitions',
+        {
+          method: editingItem ? 'PUT' : 'POST',
+          body: JSON.stringify(formData),
+        }
+      );
+      await loadExperiments();
+      setSuccess(editingItem ? 'Experiment updated in MongoDB.' : 'Experiment saved to MongoDB.');
+      setIsEditing(false);
+      setEditingItem(null);
+    } catch (requestError) {
+      setError(requestError.message || 'Could not save experiment.');
+    } finally {
+      setSaving(false);
     }
-    setIsEditing(false);
-    setEditingItem(null);
+  };
+
+  const handleTogglePublish = async (experiment) => {
+    setError('');
+    setSuccess('');
+    try {
+      const status = experiment.status === 'published' ? 'draft' : 'published';
+      await apiRequest(`/api/admin/experiment-definitions/${experiment.id}/publish`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      await loadExperiments();
+      setSuccess(status === 'published' ? 'Experiment published.' : 'Experiment unpublished.');
+    } catch (requestError) {
+      setError(requestError.message || 'Could not update experiment status.');
+    }
+  };
+
+  const handleDelete = async (experiment) => {
+    if (!window.confirm(`Delete “${experiment.title}” from the experiment catalogue?`)) return;
+    setError('');
+    setSuccess('');
+    try {
+      await apiRequest(`/api/admin/experiment-definitions/${experiment.id}`, { method: 'DELETE' });
+      await loadExperiments();
+      setSuccess('Experiment deleted.');
+    } catch (requestError) {
+      setError(requestError.message || 'Could not delete experiment.');
+    }
   };
 
   return (
@@ -58,12 +118,13 @@ export default function AdminExperimentManagement() {
           <div>
             <h2 style={{ margin: 0, color: '#fff' }}>Experiment Catalogue Management</h2>
             <p style={{ margin: '0.25rem 0 0', color: '#94a3b8', fontSize: '0.9rem' }}>
-              Create, edit, preview, publish, or unpublish experiments (frontend React state demo).
+              Create, edit, preview, publish, or unpublish saved experiment definitions.
             </p>
           </div>
           <button
             type="button"
             className="admin-btn-primary"
+            disabled={loading || saving}
             onClick={() => {
               setEditingItem(null);
               setPreviewItem(null);
@@ -75,13 +136,17 @@ export default function AdminExperimentManagement() {
           </button>
         </div>
 
+        {error && <div className="auth-error" role="alert">{error}</div>}
+        {success && <div className="admin-success-message" role="status">{success}</div>}
+        {loading && <p role="status">Loading experiment records from MongoDB…</p>}
+
         <div className="admin-kpi-grid" style={{ marginBottom: '1rem' }}>
           <div className="admin-kpi-card">
             <span className="admin-kpi-label">Total Experiments</span>
             <strong className="admin-kpi-value">{stats.total}</strong>
           </div>
           <div className="admin-kpi-card">
-            <span className="admin-kpi-label">Published (Live for Kids)</span>
+            <span className="admin-kpi-label">Published</span>
             <strong className="admin-kpi-value">{stats.published}</strong>
           </div>
           <div className="admin-kpi-card">
@@ -134,6 +199,9 @@ export default function AdminExperimentManagement() {
               </tr>
             </thead>
             <tbody>
+              {!loading && filtered.length === 0 && (
+                <tr><td colSpan="6">No saved experiments match these filters.</td></tr>
+              )}
               {filtered.map((exp) => {
                 const cat = EXPERIMENT_CATEGORIES.find((c) => c.id === exp.categoryId);
                 return (
@@ -184,7 +252,7 @@ export default function AdminExperimentManagement() {
                         <button
                           type="button"
                           className="admin-btn-secondary"
-                          onClick={() => togglePublishExperiment(exp.id)}
+                          onClick={() => handleTogglePublish(exp)}
                           title={exp.status === 'published' ? 'Unpublish' : 'Publish'}
                         >
                           <Globe size={14} aria-hidden="true" />
@@ -193,7 +261,7 @@ export default function AdminExperimentManagement() {
                         <button
                           type="button"
                           className="admin-btn-secondary"
-                          onClick={() => deleteExperiment(exp.id)}
+                          onClick={() => handleDelete(exp)}
                           title="Delete"
                         >
                           <Trash2 size={14} aria-hidden="true" />

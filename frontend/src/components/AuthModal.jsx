@@ -1,11 +1,18 @@
 import { useState } from 'react';
-import { LogIn, Sparkles, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, LogIn, Sparkles, UserPlus, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './AuthModal.css';
 
-export default function AuthModal({ onClose, onSuccess, isGate = false }) {
+export default function AuthModal({
+  onClose,
+  onSuccess,
+  onBackToWelcome,
+  initialMode = 'login',
+  isGate = false,
+  isPage = false,
+}) {
   const { login, loginAsDemo, registerKid } = useAuth();
-  const [mode, setMode] = useState('login');
+  const [mode, setMode] = useState(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,12 +26,23 @@ export default function AuthModal({ onClose, onSuccess, isGate = false }) {
     setSubmitting(true);
 
     try {
-      const user =
-        mode === 'login'
-          ? await login(email, password)
-          : await registerKid({ name, email, password, ageGroup });
+      const isRegistration = mode === 'register';
+      const user = isRegistration
+        ? await registerKid({
+            name,
+            email,
+            password,
+            ageGroup,
+            avatar: 'astronaut-blue',
+          })
+        : await login(email, password);
 
-      onSuccess(user);
+      onSuccess(
+        user,
+        isRegistration
+          ? 'Kid account created successfully. Welcome to Vyom Drishti!'
+          : undefined
+      );
     } catch (err) {
       setError(err.message || 'Authentication failed.');
     } finally {
@@ -34,14 +52,21 @@ export default function AuthModal({ onClose, onSuccess, isGate = false }) {
 
   return (
     <div
-      className="auth-backdrop"
-      role="dialog"
-      aria-modal="true"
+      className={`auth-backdrop${isPage ? ' auth-backdrop-page' : ''}`}
+      role={isPage ? 'main' : 'dialog'}
+      aria-modal={isPage ? undefined : 'true'}
       aria-labelledby="auth-modal-title"
-      onClick={isGate ? undefined : onClose}
+      onClick={isGate || isPage ? undefined : onClose}
     >
-      <div className="auth-dialog" onClick={(e) => e.stopPropagation()}>
-        {!isGate && (
+      <div className={`auth-dialog${isPage ? ' auth-dialog-page' : ''}`} onClick={(e) => e.stopPropagation()}>
+        {isPage && (
+          <button type="button" className="auth-back-button" onClick={onBackToWelcome}>
+            <ArrowLeft size={17} aria-hidden="true" />
+            <span>Back to Welcome</span>
+          </button>
+        )}
+
+        {!isGate && !isPage && (
           <button
             type="button"
             className="auth-close"
@@ -51,6 +76,15 @@ export default function AuthModal({ onClose, onSuccess, isGate = false }) {
             <X size={18} />
           </button>
         )}
+
+        <div className="auth-brand">
+          <img
+            className="auth-brand-logo"
+            src="/images/vyom-drishti-logo.png"
+            alt="Vyom Drishti cosmic eye logo"
+          />
+          <p className="auth-brand-tagline">Your Space. Your Experiments.</p>
+        </div>
 
         <div className="auth-tabs" role="tablist">
           <button
@@ -99,6 +133,8 @@ export default function AuthModal({ onClose, onSuccess, isGate = false }) {
                   id="auth-name"
                   type="text"
                   required
+                  minLength={2}
+                  maxLength={40}
                   className="auth-input"
                   value={name}
                   placeholder="e.g. Aarav"
@@ -127,12 +163,13 @@ export default function AuthModal({ onClose, onSuccess, isGate = false }) {
 
           <div className="auth-field">
             <label htmlFor="auth-email" className="auth-label">
-              Email or Username
+              {mode === 'register' ? 'Email' : 'Email or Username'}
             </label>
             <input
               id="auth-email"
-              type="text"
+              type={mode === 'register' ? 'email' : 'text'}
               required
+              autoComplete="email"
               className="auth-input"
               value={email}
               placeholder="explorer@example.com"
@@ -149,6 +186,7 @@ export default function AuthModal({ onClose, onSuccess, isGate = false }) {
               type="password"
               required
               minLength={6}
+              autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
               className="auth-input"
               value={password}
               placeholder="At least 6 characters"
@@ -156,7 +194,11 @@ export default function AuthModal({ onClose, onSuccess, isGate = false }) {
             />
           </div>
 
-          {error && <div className="auth-error">{error}</div>}
+          {error && (
+            <div className="auth-error" role="alert" aria-live="polite">
+              {error}
+            </div>
+          )}
 
           <button type="submit" className="auth-submit-btn" disabled={submitting}>
             {mode === 'login' ? (

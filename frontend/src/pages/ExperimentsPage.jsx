@@ -9,7 +9,15 @@ import MyExperimentsPage from '../components/experiments/MyExperimentsPage';
 import '../components/experiments/ExperimentsLab.css';
 
 export default function ExperimentsPage({ onBackToHome }) {
-  const { publishedExperiments, markExperimentStarted } = useExperiments();
+  const {
+    publishedExperiments,
+    markExperimentStarted,
+    loading,
+    error,
+    isDemo,
+    operationError,
+    refreshExperiments,
+  } = useExperiments();
 
   const [view, setView] = useState('home'); // 'home' | 'discover' | 'my-experiments' | 'workspace'
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -18,9 +26,10 @@ export default function ExperimentsPage({ onBackToHome }) {
   const activeExperiment =
     publishedExperiments.find((exp) => exp.id === activeExperimentId) || null;
 
-  const handleStartExperiment = (experiment) => {
+  const handleStartExperiment = async (experiment) => {
     if (!experiment) return;
-    markExperimentStarted(experiment.id);
+    const started = await markExperimentStarted(experiment.id);
+    if (!started) return;
     setActiveExperimentId(experiment.id);
     setView('workspace');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -35,6 +44,14 @@ export default function ExperimentsPage({ onBackToHome }) {
   return (
     <div className="exp-page">
       <div className="container">
+        {loading && <p role="status">Loading published experiments and your history…</p>}
+        {error && (
+          <div className="auth-error" role="alert">
+            <p>{error}</p>
+            <button type="button" className="admin-btn-ghost" onClick={refreshExperiments}>Try again</button>
+          </div>
+        )}
+        {operationError && <p className="auth-error" role="alert">{operationError}</p>}
         <div className="exp-top-bar">
           <button type="button" className="exp-back-btn" onClick={onBackToHome}>
             <ArrowLeft size={16} aria-hidden="true" />
@@ -85,10 +102,12 @@ export default function ExperimentsPage({ onBackToHome }) {
           </nav>
         </div>
 
-        <div className="exp-demo-banner" role="note">
-          <Info size={16} aria-hidden="true" />
-          <span>{EXPERIMENT_DEMO_NOTICE}</span>
-        </div>
+        {isDemo && (
+          <div className="exp-demo-banner" role="note">
+            <Info size={16} aria-hidden="true" />
+            <span>{EXPERIMENT_DEMO_NOTICE}</span>
+          </div>
+        )}
 
         {view === 'workspace' && activeExperiment ? (
           <ExperimentWorkspace

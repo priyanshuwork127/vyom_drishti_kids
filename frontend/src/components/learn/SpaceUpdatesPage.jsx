@@ -6,6 +6,7 @@ import SpaceUpdateCard from './SpaceUpdateCard';
 export default function SpaceUpdatesPage({
   updates,
   savedArticleIds,
+  isDemo = false,
   onToggleSave,
   onSelectArticle,
 }) {
@@ -24,10 +25,12 @@ export default function SpaceUpdatesPage({
 
   return (
     <div className="learn-section">
-      <div className="learn-demo-banner">
-        <Info size={14} aria-hidden="true" />
-        <span>{DEMO_CONTENT_NOTICE}</span>
-      </div>
+      {isDemo && (
+        <div className="learn-demo-banner">
+          <Info size={14} aria-hidden="true" />
+          <span>{DEMO_CONTENT_NOTICE}</span>
+        </div>
+      )}
 
       <div className="learn-section-head">
         <div>

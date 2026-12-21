@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Rocket, Pause, Play, RotateCcw, Square, Gauge, XCircle } from 'lucide-react';
-import { loadSavedRockets, normalizeRocketConfig } from '../data/rocketsStorage';
+import { normalizeRocketConfig } from '../data/rocketsStorage';
 import { DEFAULT_ROCKET_CONFIG } from '../data/rocketsData';
-import { evaluateRocketPerformance, createLaunchState, stepRocketLaunch, abortLaunch } from '../simulation/rocketPhysics';
+import { DEFAULT_ROCKET_CATALOG, evaluateRocketPerformance, createLaunchState, stepRocketLaunch, abortLaunch } from '../simulation/rocketPhysics';
+import { fetchSpaceCatalog } from '../services/spaceCatalogService';
+import { apiRequest } from '../services/apiClient';
 import RocketPreview from '../components/RocketPreview';
 import './RocketLaunchPage.css';
 
@@ -14,21 +16,82 @@ function formatNumber(value, digits = 0) {
 }
 
 export default function RocketLaunchPage({ onBackToHome, onBackToSatelliteLab, onOpenRocketBuilder }) {
-  const saved = useMemo(() => {
-    const records = loadSavedRockets();
-    return records.length ? records : [{ id: 'default', config: normalizeRocketConfig(DEFAULT_ROCKET_CONFIG) }];
-  }, []);
-  const [selectedId, setSelectedId] = useState(saved[0]?.id);
+  const [saved, setSaved] = useState([]);
+  const [savedLoading, setSavedLoading] = useState(true);
+  const [savedError, setSavedError] = useState('');
+  const [savedRetry, setSavedRetry] = useState(0);
+  const [selectedId, setSelectedId] = useState('');
   const [speed, setSpeed] = useState(1);
   const [mode, setMode] = useState('ready');
   const [countdown, setCountdown] = useState(10);
   const [state, setState] = useState(() => createLaunchState(saved[0]?.config));
+  const [catalog, setCatalog] = useState(DEFAULT_ROCKET_CATALOG);
+  const [catalogStatus, setCatalogStatus] = useState('loading');
+  const [catalogError, setCatalogError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
   const [advanced, setAdvanced] = useState(false);
+  const [resultSaved, setResultSaved] = useState(false);
+  const [resultSaveError, setResultSaveError] = useState('');
+  const [resultSaving, setResultSaving] = useState(false);
   const stateRef = useRef(state);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest('/api/kid/experiments').then((data) => {
+      if (!active) return;
+      const records = (data.items || [])
+        .filter((item) => item.labName === 'Rocket Builder' && item.status === 'saved' && item.metrics?.config)
+        .map((item) => ({ id: item._id, updatedAt: item.updatedAt || item.createdAt, config: normalizeRocketConfig(item.metrics.config) }));
+      setSaved(records);
+      setSelectedId(records[0]?.id || '');
+      setSavedLoading(false);
+    }).catch((error) => {
+      if (!active) return;
+      setSavedError(error.message || 'Could not load your saved rockets.');
+      setSaved([]);
+      setSavedLoading(false);
+    });
+    return () => { active = false; };
+  }, [savedRetry]);
 
   const selectedRecord = saved.find((item) => item.id === selectedId) || saved[0];
   const config = selectedRecord?.config || DEFAULT_ROCKET_CONFIG;
-  const performance = evaluateRocketPerformance(config);
+  const performance = evaluateRocketPerformance(config, catalog);
+
+  useEffect(() => {
+    let active = true;
+    setCatalogStatus('loading');
+    Promise.all([
+      fetchSpaceCatalog('rocket-body'),
+      fetchSpaceCatalog('rocket-engine'),
+      fetchSpaceCatalog('rocket-fuel'),
+    ]).then(([bodies, engines, fuelTypes]) => {
+      if (!active) return;
+      if (!bodies.length || !engines.length || !fuelTypes.length) {
+        setCatalogError('One or more active rocket catalogs are empty. Ask an Admin to import or activate the built-in defaults.');
+        setCatalogStatus('empty');
+        return;
+      }
+      const nextCatalog = { bodies, engines, fuelTypes };
+      setCatalog(nextCatalog);
+      setCatalogError('');
+      setCatalogStatus('ready');
+    }).catch((requestError) => {
+      if (!active) return;
+      setCatalogError(requestError.message || 'Could not load rocket catalogs.');
+      setCatalogStatus('error');
+    });
+    return () => { active = false; };
+  }, [retryCount]);
+
+  useEffect(() => {
+    if (catalogStatus !== 'ready' || savedLoading) return;
+    const record = saved.find((item) => item.id === selectedId) || saved[0];
+    if (record) {
+      setSelectedId(record.id);
+      setState(createLaunchState(record.config, catalog));
+    }
+  }, [catalogStatus, savedLoading, saved, selectedId, catalog]);
 
   useEffect(() => { stateRef.current = state; }, [state]);
 
@@ -38,7 +101,7 @@ export default function RocketLaunchPage({ onBackToHome, onBackToSatelliteLab, o
     setSelectedId(id);
     setMode('ready');
     setCountdown(10);
-    setState(createLaunchState(record.config));
+    setState(createLaunchState(record.config, catalog));
   };
 
   useEffect(() => {
@@ -77,7 +140,9 @@ export default function RocketLaunchPage({ onBackToHome, onBackToSatelliteLab, o
 
   const startCountdown = () => {
     if (!performance.readiness.isReady) return;
-    setState({ ...createLaunchState(config), status: 'countdown' });
+    setState({ ...createLaunchState(config, catalog), status: 'countdown' });
+    setResultSaved(false);
+    setResultSaveError('');
     setCountdown(10);
     setMode('countdown');
   };
@@ -87,11 +152,40 @@ export default function RocketLaunchPage({ onBackToHome, onBackToSatelliteLab, o
   const reset = () => {
     setMode('ready');
     setCountdown(10);
-    setState(createLaunchState(config));
+    setState(createLaunchState(config, catalog));
   };
   const abort = () => {
     setState((current) => abortLaunch(current));
     setMode('finished');
+  };
+
+  const saveLaunchResult = async () => {
+    if (resultSaving || resultSaved) return;
+    setResultSaving(true);
+    setResultSaveError('');
+    try {
+      await apiRequest('/api/kid/experiments', {
+        method: 'POST',
+        body: JSON.stringify({
+          labName: 'Rocket Builder',
+          activityTitle: `${config.name} launch simulation`,
+          summary: state.outcome || 'Rocket launch simulation completed.',
+          status: 'completed',
+          metrics: {
+            config,
+            outcome: state.outcome,
+            altitudeM: state.positionM,
+            velocityMs: state.velocityMs,
+            elapsedSeconds: state.elapsedS,
+          },
+        }),
+      });
+      setResultSaved(true);
+    } catch (error) {
+      setResultSaveError(error.message || 'Could not save this launch result.');
+    } finally {
+      setResultSaving(false);
+    }
   };
 
   const altitudeKm = state.positionM / 1000;
@@ -104,6 +198,41 @@ export default function RocketLaunchPage({ onBackToHome, onBackToSatelliteLab, o
   else if (state.remainingFuelKg < performance.metrics.fuelMassKg * 0.5) educationalText = 'Your rocket is getting lighter as fuel burns.';
   else if (state.densityKgM3 > 0.25) educationalText = 'The atmosphere creates drag against the rocket.';
   else if (mode === 'flying') educationalText = 'Gravity continues pulling the rocket toward Earth.';
+
+  if (catalogStatus !== 'ready') {
+    return (
+      <div className="launch-page">
+        <div className="container">
+          {catalogStatus === 'loading' ? <p role="status">Loading rocket catalogs…</p> : (
+            <div className="auth-error" role="alert">
+              <p>{catalogError}</p>
+              <button type="button" className="admin-btn-ghost" onClick={() => setRetryCount((count) => count + 1)}>Try again</button>
+            </div>
+          )}
+          <button type="button" className="launch-back-btn" onClick={onBackToHome}>Back to Home</button>
+        </div>
+      </div>
+    );
+  }
+
+  if (savedLoading) {
+    return <div className="launch-page"><div className="container"><p role="status">Loading your saved rocket configurations…</p></div></div>;
+  }
+
+  if (!saved.length) {
+    return (
+      <div className="launch-page">
+        <div className="container">
+          <div className={savedError ? 'auth-error' : 'mission-report'} role={savedError ? 'alert' : 'status'}>
+            <div><h3>{savedError ? 'Rocket configurations unavailable' : 'No saved rocket yet'}</h3><p>{savedError || 'Save a rocket configuration in Rocket Builder before launching it.'}</p></div>
+          </div>
+          {savedError && <button type="button" className="admin-btn-ghost" onClick={() => { setSavedLoading(true); setSavedError(''); setSavedRetry((count) => count + 1); }}>Try again</button>}
+          <button type="button" className="launch-builder-btn" onClick={onOpenRocketBuilder}>Open Rocket Builder</button>
+          <button type="button" className="launch-back-btn" onClick={onBackToHome}>Back to Home</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="launch-page">
@@ -213,6 +342,14 @@ export default function RocketLaunchPage({ onBackToHome, onBackToSatelliteLab, o
               <div className="mission-report">
                 <XCircle size={22} />
                 <div><h3>Mission Report</h3><strong>{state.outcome}</strong><p>Reaching a high altitude is not the same as entering a stable orbit. Stable orbit also requires sufficient horizontal velocity and orbital insertion.</p></div>
+              </div>
+            )}
+            {mode === 'finished' && state.outcome !== 'Launch aborted' && (
+              <div>
+                <button type="button" className="admin-btn-primary" disabled={resultSaving || resultSaved} onClick={saveLaunchResult}>
+                  {resultSaving ? 'Saving result…' : resultSaved ? 'Launch result saved' : 'Save Launch Result'}
+                </button>
+                {resultSaveError && <p className="auth-error" role="alert">{resultSaveError}</p>}
               </div>
             )}
 

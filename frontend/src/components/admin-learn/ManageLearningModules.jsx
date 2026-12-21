@@ -39,12 +39,14 @@ export default function ManageLearningModules({
           setIsCreating(false);
           setEditingModule(null);
         }}
-        onSave={(payload) => {
+        onSave={async (payload) => {
+          let saved;
           if (editingModule) {
-            onUpdateModule(editingModule.id, payload);
+            saved = await onUpdateModule(editingModule.id, payload);
           } else {
-            onAddModule(payload);
+            saved = await onAddModule(payload);
           }
+          if (saved === false) return;
           setIsCreating(false);
           setEditingModule(null);
         }}
@@ -116,7 +118,9 @@ export default function ManageLearningModules({
                     <button
                       type="button"
                       className="admin-btn-danger"
-                      onClick={() => onDeleteModule(mod.id)}
+                      onClick={() => {
+                        if (window.confirm(`Delete “${mod.title}”?`)) onDeleteModule(mod.id);
+                      }}
                       aria-label={`Delete ${mod.title}`}
                     >
                       <Trash2 size={13} />

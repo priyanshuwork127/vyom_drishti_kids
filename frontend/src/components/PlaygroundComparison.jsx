@@ -18,6 +18,7 @@ export default function PlaygroundComparison({
   savedSnapshot,
   currentBodies,
   currentElapsedSeconds,
+  isSaving = false,
   onSaveSnapshot,
   onResetToSnapshot,
 }) {
@@ -51,10 +52,11 @@ export default function PlaygroundComparison({
           <button
             type="button"
             className="btn-save-snapshot"
+            disabled={isSaving}
             onClick={onSaveSnapshot}
           >
             <Bookmark size={15} aria-hidden="true" />
-            <span>Save Starting Snapshot</span>
+            <span>{isSaving ? 'Saving…' : 'Save Starting Snapshot'}</span>
           </button>
 
           <button

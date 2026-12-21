@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const SpaceContent = require('../models/SpaceContent');
 const Feedback = require('../models/Feedback');
@@ -11,10 +12,15 @@ const Badge = require('../models/Badge');
 const UserProgress = require('../models/UserProgress');
 const Notification = require('../models/Notification');
 const { requireAuth, requireRole } = require('../middleware/auth');
+const catalogRoutes = require('./adminCatalog');
+const { learningRouter, experimentRouter } = require('./adminLearning');
 
 const router = express.Router();
 
 router.use(requireAuth, requireRole('admin'));
+router.use('/catalog', catalogRoutes);
+router.use('/learning', learningRouter);
+router.use('/experiment-definitions', experimentRouter);
 
 // Secure file upload configuration
 const uploadsDir = path.join(__dirname, '..', 'uploads');
@@ -80,12 +86,15 @@ router.get('/analytics', async (req, res) => {
       totalExperiments,
       totalFeedback,
       publishedResources,
+      totalMissions,
+      completedMissions,
       experimentsByLab,
       popularActivities,
       feedbackCategories,
       satisfactionStats,
       requestedFeatures,
       registrationsRaw,
+      recentActivity,
     ] = await Promise.all([
       User.countDocuments({ role: 'kid' }),
       User.countDocuments({ role: 'kid', createdAt: { $gte: sevenDaysAgo } }),
@@ -97,6 +106,8 @@ router.get('/analytics', async (req, res) => {
       ExperimentLog.countDocuments(),
       Feedback.countDocuments(),
       SpaceContent.countDocuments({ isPublished: true }),
+      Mission.countDocuments(),
+      UserProgress.countDocuments({ isCompleted: true }),
       ExperimentLog.aggregate([
         { $group: { _id: '$labName', count: { $sum: 1 } } },
         { $sort: { count: -1 } },
@@ -130,18 +141,30 @@ router.get('/analytics', async (req, res) => {
         { $match: { role: 'kid' } },
         {
           $group: {
-            _id: {
-              $dateToString: {
-                format: period === 'monthly' ? '%Y-%m' : '%Y-%m-%d',
-                date: '$createdAt',
-              },
-            },
+            _id: period === 'daily'
+              ? { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }
+              : {
+                  $dateToString: {
+                    format: period === 'monthly' ? '%Y-%m' : '%Y-%m-%d',
+                    date: {
+                      $dateTrunc: {
+                        date: '$createdAt',
+                        unit: period === 'monthly' ? 'month' : 'week',
+                        ...(period === 'weekly' ? { startOfWeek: 'monday' } : {}),
+                      },
+                    },
+                  },
+                },
             count: { $sum: 1 },
           },
         },
         { $sort: { _id: 1 } },
         { $limit: 14 },
       ]),
+      ExperimentLog.find()
+        .populate('userId', 'name')
+        .sort({ createdAt: -1 })
+        .limit(10),
     ]);
 
     const mostPopularLab = experimentsByLab[0]?._id || 'No experiments yet';
@@ -154,6 +177,8 @@ router.get('/analytics', async (req, res) => {
         totalExperiments,
         totalFeedback,
         publishedResources,
+        totalMissions,
+        completedMissions,
         mostPopularLab,
       },
       charts: {
@@ -176,6 +201,13 @@ router.get('/analytics', async (req, res) => {
           count: r.count,
         })),
       },
+      recentActivity: recentActivity.map((item) => ({
+        id: item._id,
+        user: item.userId?.name || 'Explorer',
+        labName: item.labName,
+        activityTitle: item.activityTitle,
+        createdAt: item.createdAt,
+      })),
     });
   } catch (error) {
     return res.status(500).json({ message: 'Failed to load analytics.', error: error.message });
@@ -192,9 +224,10 @@ router.get('/users', async (req, res) => {
     if (status === 'active') query.isActive = true;
     if (status === 'inactive') query.isActive = false;
     if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
+        { name: { $regex: escapedSearch, $options: 'i' } },
+        { email: { $regex: escapedSearch, $options: 'i' } },
       ];
     }
 
@@ -210,6 +243,9 @@ router.get('/users', async (req, res) => {
 });
 
 router.get('/users/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid user ID.' });
+  }
   try {
     const user = await User.findOne({ _id: req.params.id, role: 'kid' }).select(
       'name email avatar ageGroup isActive createdAt lastActiveAt'
@@ -232,12 +268,18 @@ router.get('/users/:id', async (req, res) => {
 });
 
 router.patch('/users/:id/status', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid user ID.' });
+  }
+  if (typeof req.body?.isActive !== 'boolean') {
+    return res.status(400).json({ message: 'isActive must be a boolean.' });
+  }
   try {
-    const isActive = Boolean(req.body?.isActive);
+    const isActive = req.body.isActive;
     const user = await User.findOneAndUpdate(
       { _id: req.params.id, role: 'kid' },
       { isActive },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('name email avatar ageGroup isActive createdAt lastActiveAt');
 
     if (!user) {
@@ -284,6 +326,9 @@ router.post('/content', async (req, res) => {
 });
 
 router.put('/content/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid content ID.' });
+  }
   try {
     const item = await SpaceContent.findByIdAndUpdate(
       req.params.id,
@@ -300,7 +345,7 @@ router.put('/content/:id', async (req, res) => {
         quizAnswerIndex: Number(req.body?.quizAnswerIndex || 0),
         isPublished: Boolean(req.body?.isPublished),
       },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!item) return res.status(404).json({ message: 'Content item not found.' });
     return res.json({ item });
@@ -310,11 +355,17 @@ router.put('/content/:id', async (req, res) => {
 });
 
 router.patch('/content/:id/publish', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid content ID.' });
+  }
+  if (typeof req.body?.isPublished !== 'boolean') {
+    return res.status(400).json({ message: 'isPublished must be a boolean.' });
+  }
   try {
     const item = await SpaceContent.findByIdAndUpdate(
       req.params.id,
       { isPublished: Boolean(req.body?.isPublished) },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!item) return res.status(404).json({ message: 'Content item not found.' });
     return res.json({ item });
@@ -324,6 +375,9 @@ router.patch('/content/:id/publish', async (req, res) => {
 });
 
 router.delete('/content/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid content ID.' });
+  }
   try {
     const deleted = await SpaceContent.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ message: 'Content item not found.' });
@@ -340,7 +394,7 @@ router.get('/feedback', async (req, res) => {
     if (req.query.category) query.category = req.query.category;
     if (req.query.status) query.status = req.query.status;
     if (req.query.search) {
-      const s = String(req.query.search).trim();
+      const s = String(req.query.search).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       query.$or = [
         { title: { $regex: s, $options: 'i' } },
         { message: { $regex: s, $options: 'i' } },
@@ -359,6 +413,9 @@ router.get('/feedback', async (req, res) => {
 });
 
 router.patch('/feedback/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid feedback ID.' });
+  }
   try {
     const updates = {};
     if (req.body?.status) updates.status = req.body.status;
@@ -372,7 +429,7 @@ router.patch('/feedback/:id', async (req, res) => {
     }
 
     const feedback = await Feedback.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     }).populate('userId', 'name avatar');
 
@@ -390,6 +447,19 @@ router.patch('/feedback/:id', async (req, res) => {
     return res.json({ item: feedback });
   } catch (error) {
     return res.status(400).json({ message: error.message || 'Failed to update feedback.' });
+  }
+});
+
+router.delete('/feedback/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid feedback ID.' });
+  }
+  try {
+    const item = await Feedback.findByIdAndDelete(req.params.id);
+    if (!item) return res.status(404).json({ message: 'Feedback not found.' });
+    return res.json({ message: 'Feedback deleted.' });
+  } catch {
+    return res.status(500).json({ message: 'Failed to delete feedback.' });
   }
 });
 
@@ -440,12 +510,20 @@ router.get('/missions', async (_req, res) => {
 
 router.post('/missions', async (req, res) => {
   try {
+    const title = String(req.body?.title || '').trim();
+    const pointsReward = Number(req.body?.pointsReward ?? 0);
+    if (!Number.isInteger(pointsReward) || pointsReward < 0 || pointsReward > 10000) {
+      return res.status(400).json({ message: 'Mission reward points must be a whole number from 0 to 10000.' });
+    }
+    const duplicate = await Mission.findOne({ title: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') });
+    if (duplicate) return res.status(409).json({ message: 'A mission with this title already exists.' });
     const mission = await Mission.create({
-      title: req.body?.title,
+      title,
       description: req.body?.description,
       labName: req.body?.labName,
       difficultyLevel: req.body?.difficultyLevel || 'Easy',
       totalSteps: Number(req.body?.totalSteps || 3),
+      pointsReward,
       rewardBadgeId: req.body?.rewardBadgeId || null,
       isAssignedToAllKids: req.body?.isAssignedToAllKids !== false,
       isActive: req.body?.isActive !== false,
@@ -458,24 +536,56 @@ router.post('/missions', async (req, res) => {
 });
 
 router.put('/missions/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid mission ID.' });
+  }
   try {
+    const title = String(req.body?.title || '').trim();
+    const pointsReward = Number(req.body?.pointsReward ?? 0);
+    if (!Number.isInteger(pointsReward) || pointsReward < 0 || pointsReward > 10000) {
+      return res.status(400).json({ message: 'Mission reward points must be a whole number from 0 to 10000.' });
+    }
+    const duplicate = await Mission.findOne({
+      _id: { $ne: req.params.id },
+      title: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+    });
+    if (duplicate) return res.status(409).json({ message: 'A mission with this title already exists.' });
     const mission = await Mission.findByIdAndUpdate(
       req.params.id,
       {
-        title: req.body?.title,
+        title,
         description: req.body?.description,
         labName: req.body?.labName,
         difficultyLevel: req.body?.difficultyLevel,
         totalSteps: Number(req.body?.totalSteps || 3),
+        pointsReward,
         rewardBadgeId: req.body?.rewardBadgeId || null,
+        isAssignedToAllKids: req.body?.isAssignedToAllKids !== false,
         isActive: req.body?.isActive !== false,
       },
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
     if (!mission) return res.status(404).json({ message: 'Mission not found.' });
     return res.json({ mission });
   } catch (error) {
     return res.status(400).json({ message: error.message || 'Failed to update mission.' });
+  }
+});
+
+router.delete('/missions/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid mission ID.' });
+  }
+  try {
+    const mission = await Mission.findByIdAndUpdate(
+      req.params.id,
+      { isActive: false },
+      { returnDocument: 'after', runValidators: true }
+    );
+    if (!mission) return res.status(404).json({ message: 'Mission not found.' });
+    return res.json({ message: 'Mission archived; progress records were preserved.', mission });
+  } catch {
+    return res.status(500).json({ message: 'Failed to archive mission.' });
   }
 });
 
@@ -496,8 +606,11 @@ router.get('/badges', async (_req, res) => {
 
 router.post('/badges', async (req, res) => {
   try {
+    const title = String(req.body?.title || '').trim();
+    const duplicate = await Badge.findOne({ title: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') });
+    if (duplicate) return res.status(409).json({ message: 'A badge with this title already exists.' });
     const badge = await Badge.create({
-      title: req.body?.title,
+      title,
       subtitle: req.body?.subtitle,
       iconType: req.body?.iconType || 'star',
       theme: req.body?.theme || 'amber',
@@ -506,6 +619,55 @@ router.post('/badges', async (req, res) => {
     return res.status(201).json({ badge });
   } catch (error) {
     return res.status(400).json({ message: error.message || 'Failed to create badge.' });
+  }
+});
+
+router.put('/badges/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid badge ID.' });
+  }
+  try {
+    const title = String(req.body?.title || '').trim();
+    const duplicate = await Badge.findOne({
+      _id: { $ne: req.params.id },
+      title: new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'),
+    });
+    if (duplicate) return res.status(409).json({ message: 'A badge with this title already exists.' });
+    const badge = await Badge.findByIdAndUpdate(
+      req.params.id,
+      {
+        title,
+        subtitle: req.body?.subtitle,
+        iconType: req.body?.iconType,
+        theme: req.body?.theme,
+      },
+      { returnDocument: 'after', runValidators: true }
+    );
+    if (!badge) return res.status(404).json({ message: 'Badge not found.' });
+    return res.json({ badge });
+  } catch (error) {
+    return res.status(400).json({ message: error.message || 'Failed to update badge.' });
+  }
+});
+
+router.delete('/badges/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid badge ID.' });
+  }
+  try {
+    const badge = await Badge.findById(req.params.id);
+    if (!badge) return res.status(404).json({ message: 'Badge not found.' });
+    const [missionUse, progressUse] = await Promise.all([
+      Mission.exists({ rewardBadgeId: badge._id }),
+      UserProgress.exists({ earnedBadgeId: badge._id }),
+    ]);
+    if (missionUse || progressUse) {
+      return res.status(409).json({ message: 'This badge is in use and cannot be deleted. Edit it or remove its references first.' });
+    }
+    await badge.deleteOne();
+    return res.json({ message: 'Badge deleted.' });
+  } catch {
+    return res.status(500).json({ message: 'Failed to delete badge.' });
   }
 });
 

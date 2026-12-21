@@ -12,6 +12,7 @@ export default function SavedRocketsPanel({
   onLoadRocket,
   onDeleteRocket,
   onResetConfigurator,
+  catalog,
 }) {
   return (
     <section className="saved-rockets-section" aria-labelledby="saved-rockets-heading">
@@ -73,7 +74,7 @@ export default function SavedRocketsPanel({
       ) : (
         <div className="saved-rockets-grid">
           {savedRockets.map((record) => {
-            const perf = evaluateRocketPerformance(record.config);
+            const perf = evaluateRocketPerformance(record.config, catalog);
             const isEditing = record.id === editingRocketId;
 
             return (
