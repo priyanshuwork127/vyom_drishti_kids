@@ -1,120 +1,124 @@
 .satellite-lab-page {
-  padding: 2rem 0 4rem;
+  padding: 0 0 2rem;
+  color: #f8fafc;
 }
 
-.sat-lab-topbar {
+.sat-lab-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
 }
 
-.sat-lab-topbar .btn-back-home {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.62rem 1.2rem;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid rgba(125, 211, 252, 0.42);
-  background: rgba(20, 29, 78, 0.85);
-  color: #e0f2fe;
-  font-family: var(--font-display);
-  font-size: 0.96rem;
-  font-weight: 600;
-  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-}
-
-.sat-lab-topbar .btn-back-home:hover {
-  transform: translateX(-3px);
-  background: rgba(34, 211, 238, 0.2);
-  border-color: var(--cyan);
-}
-
-.sat-lab-topbar-right {
+.sat-lab-header-left {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
 }
 
-.btn-open-rocket-builder {
-  display: inline-flex;
+.sat-lab-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(17, 28, 58, 0.92));
+  border: 1.5px solid rgba(56, 189, 248, 0.5);
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.52rem 1.05rem;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid rgba(251, 113, 133, 0.55);
-  background: linear-gradient(135deg, rgba(251, 113, 133, 0.24) 0%, rgba(250, 204, 21, 0.22) 100%);
-  color: #fecdd3;
-  font-family: var(--font-display);
-  font-size: 0.88rem;
-  font-weight: 700;
-  transition: transform 0.2s ease, border-color 0.2s ease;
-}
-
-.btn-open-rocket-builder:hover {
-  transform: translateY(-2px);
-  border-color: var(--yellow);
-}
-
-.sat-lab-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.42rem 1rem;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.2) 0%, rgba(59, 130, 246, 0.2) 100%);
-  border: 1px solid rgba(56, 189, 248, 0.45);
-  color: #a5f3fc;
-  font-size: 0.85rem;
-  font-weight: 800;
-}
-
-.sat-lab-hero {
-  text-align: center;
-  margin-bottom: 2rem;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .sat-lab-title {
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 700;
-  color: #ffffff;
-  margin-bottom: 0.5rem;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+  font-weight: 900;
+  color: #f8fafc;
+  margin: 0;
+  line-height: 1.08;
 }
 
 .sat-lab-title-accent {
-  background: linear-gradient(95deg, #67e8f9 0%, #38bdf8 55%, #fde047 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #38bdf8;
 }
 
 .sat-lab-subtitle {
-  font-size: clamp(1rem, 1.8vw, 1.18rem);
-  color: var(--text-secondary);
-  max-width: 600px;
-  margin-inline: auto;
-  line-height: 1.55;
+  margin: 0.12rem 0 0;
+  color: #aab9d0;
+  font-size: 0.88rem;
 }
 
+.sat-lab-topbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sat-hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.46rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid rgba(120, 101, 248, 0.4);
+  background: rgba(17, 28, 58, 0.88);
+  color: #e2e8f0;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sat-hdr-btn:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.sat-hdr-btn.is-accent {
+  background: linear-gradient(135deg, #7865f8, #38bdf8);
+  border-color: rgba(186, 230, 253, 0.65);
+  color: #ffffff;
+}
+
+/* 52% LEFT | 48% RIGHT */
 .sat-lab-workspace {
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 1.65rem;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 0.9rem;
   align-items: stretch;
-  margin-bottom: 1.75rem;
 }
 
-@media (max-width: 960px) {
+/* Saved Configurations Drawer */
+.sat-saved-drawer {
+  margin-bottom: 0.8rem;
+  padding: 0.8rem 1rem;
+  border-radius: 16px;
+  background: rgba(17, 28, 58, 0.94);
+  border: 1.5px solid rgba(120, 101, 248, 0.4);
+}
+
+.sat-saved-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.sat-saved-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.72rem;
+  border-radius: 12px;
+  background: rgba(9, 15, 38, 0.75);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+@media (max-width: 1080px) {
   .sat-lab-workspace {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 540px) {
-  .satellite-lab-page {
-    padding: 1.35rem 0 3rem;
   }
 }

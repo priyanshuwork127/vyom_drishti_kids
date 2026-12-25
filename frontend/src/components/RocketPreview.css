@@ -2,13 +2,13 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 1.5rem;
-  border-radius: var(--radius-card);
+  padding: 0.68rem 0.78rem;
+  border-radius: 18px;
   background:
     radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.16) 0%, transparent 60%),
-    linear-gradient(155deg, rgba(16, 24, 68, 0.92) 0%, rgba(9, 13, 40, 0.96) 100%);
-  border: 1.5px solid rgba(103, 232, 249, 0.34);
-  box-shadow: var(--shadow-card);
+    linear-gradient(155deg, rgba(17, 28, 58, 0.94) 0%, rgba(9, 15, 38, 0.96) 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.34);
+  box-shadow: 0 12px 26px rgba(3, 7, 24, 0.42);
   min-width: 0;
 }
 
@@ -16,31 +16,31 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.65rem;
+  gap: 0.4rem;
   flex-wrap: wrap;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.38rem;
 }
 
 .rocket-preview-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.32rem 0.85rem;
+  gap: 0.35rem;
+  padding: 0.24rem 0.68rem;
   border-radius: var(--radius-pill);
-  background: rgba(34, 211, 238, 0.14);
-  border: 1px solid rgba(34, 211, 238, 0.38);
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.38);
   color: #a5f3fc;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
 .rocket-preview-stages-pill {
-  padding: 0.32rem 0.85rem;
+  padding: 0.24rem 0.68rem;
   border-radius: var(--radius-pill);
-  background: rgba(250, 204, 21, 0.16);
-  border: 1px solid rgba(250, 204, 21, 0.42);
-  color: #fde047;
-  font-size: 0.78rem;
+  background: rgba(255, 200, 87, 0.16);
+  border: 1px solid rgba(255, 200, 87, 0.42);
+  color: #ffc857;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -50,52 +50,47 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1rem 0.75rem;
-  border-radius: 24px;
+  flex: 1;
+  padding: 0.45rem 0.4rem;
+  border-radius: 16px;
   background:
-    radial-gradient(circle at 22% 20%, rgba(168, 85, 247, 0.16) 0%, transparent 45%),
-    radial-gradient(circle at 78% 80%, rgba(34, 211, 238, 0.14) 0%, transparent 45%),
-    rgba(6, 9, 30, 0.82);
+    radial-gradient(circle at 22% 20%, rgba(120, 101, 248, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 78% 80%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+    rgba(6, 9, 30, 0.84);
   border: 1px solid rgba(148, 179, 255, 0.18);
 }
 
 .rocket-preview-svg {
   width: 100%;
-  max-width: 310px;
+  max-width: 265px;
+  max-height: clamp(230px, 43vh, 360px);
   height: auto;
   display: block;
 }
 
 .rocket-preview-name {
-  margin-top: 0.6rem;
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 700;
+  margin-top: 0.4rem;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 1.15rem;
+  font-weight: 800;
   color: #ffffff;
   text-align: center;
 }
 
 .rocket-preview-specs {
-  margin-top: 0.75rem;
+  margin-top: 0.5rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .rocket-spec-pill {
-  padding: 0.3rem 0.78rem;
+  padding: 0.24rem 0.62rem;
   border-radius: var(--radius-pill);
-  background: rgba(20, 29, 78, 0.82);
-  border: 1px solid rgba(148, 179, 255, 0.22);
-  color: var(--text-secondary);
-  font-size: 0.78rem;
+  background: rgba(17, 28, 58, 0.86);
+  border: 1px solid rgba(148, 179, 255, 0.24);
+  color: #cbd5e1;
+  font-size: 0.74rem;
   font-weight: 700;
 }
-
-@media (max-width: 540px) {
-  .rocket-preview-card {
-    padding: 1.15rem;
-  }
-}
-

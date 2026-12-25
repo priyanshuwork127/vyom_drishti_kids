@@ -1,4 +1,5 @@
-import { Bookmark, FolderOpen, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { Bookmark, ChevronDown, FolderOpen, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { evaluateRocketPerformance } from '../simulation/rocketPhysics';
 import './SavedRocketsPanel.css';
 
@@ -14,27 +15,45 @@ export default function SavedRocketsPanel({
   onResetConfigurator,
   catalog,
 }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
   return (
-    <section className="saved-rockets-section" aria-labelledby="saved-rockets-heading">
+    <section className="saved-rockets-section saved-strip" aria-labelledby="saved-rockets-heading">
       <div className="saved-rockets-header">
-        <div>
-          <div className="saved-rockets-eyebrow">
-            <Bookmark size={13} aria-hidden="true" />
-            <span>Hangar Storage • Saved Designs</span>
-          </div>
-          <h2 id="saved-rockets-heading" className="saved-rockets-title">
-            Your Saved Rockets ({savedRockets.length})
-          </h2>
-        </div>
+        <button
+          type="button"
+          className="saved-strip-toggle"
+          onClick={() => setIsExpanded((v) => !v)}
+          aria-expanded={isExpanded}
+        >
+          <Bookmark size={14} color="#ffc857" aria-hidden="true" />
+          <span id="saved-rockets-heading" className="saved-rockets-title">
+            Saved Rockets ({savedRockets.length})
+          </span>
+          <ChevronDown
+            size={15}
+            style={{
+              transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+              transition: 'transform 0.18s ease',
+            }}
+            aria-hidden="true"
+          />
+        </button>
+
+        {feedbackMessage && (
+          <span className="saved-rockets-feedback-inline" role="status" aria-live="polite">
+            {feedbackMessage}
+          </span>
+        )}
 
         <div className="saved-rockets-actions">
           <button
             type="button"
             className="btn-save-rocket"
-            onClick={onSaveCurrent}
+            onClick={() => onSaveCurrent(false)}
             disabled={!isConfigValid}
           >
-            <Bookmark size={15} aria-hidden="true" />
+            <Bookmark size={14} aria-hidden="true" />
             <span>{editingRocketId ? 'Save Changes' : 'Save Rocket'}</span>
           </button>
 
@@ -45,7 +64,7 @@ export default function SavedRocketsPanel({
               onClick={onSaveAsNew}
               disabled={!isConfigValid}
             >
-              <Plus size={15} aria-hidden="true" />
+              <Plus size={14} aria-hidden="true" />
               <span>Save as New</span>
             </button>
           )}
@@ -55,24 +74,19 @@ export default function SavedRocketsPanel({
             className="btn-save-new-rocket"
             onClick={onResetConfigurator}
           >
-            <RotateCcw size={14} aria-hidden="true" />
-            <span>Reset Configurator</span>
+            <RotateCcw size={13} aria-hidden="true" />
+            <span>Reset</span>
           </button>
         </div>
       </div>
 
-      {feedbackMessage && (
-        <div className="saved-rockets-feedback" role="status" aria-live="polite">
-          {feedbackMessage}
-        </div>
-      )}
-
-      {savedRockets.length === 0 ? (
-        <div className="saved-rockets-empty">
-          No saved rockets yet. Design a rocket above and click &ldquo;Save Rocket&rdquo; to keep it in your hangar!
-        </div>
-      ) : (
-        <div className="saved-rockets-grid">
+      {isExpanded && (
+        savedRockets.length === 0 ? (
+          <div className="saved-rockets-empty">
+            No saved rockets yet. Design a rocket above and click &ldquo;Save Rocket&rdquo; to keep it in your hangar!
+          </div>
+        ) : (
+          <div className="saved-rockets-grid">
           {savedRockets.map((record) => {
             const perf = evaluateRocketPerformance(record.config, catalog);
             const isEditing = record.id === editingRocketId;
@@ -124,6 +138,7 @@ export default function SavedRocketsPanel({
             );
           })}
         </div>
+        )
       )}
     </section>
   );

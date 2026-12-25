@@ -237,3 +237,61 @@
     padding: 1.2rem;
   }
 }
+
+/* Redesigned compact live metric tiles + larger Earth SVG */
+.orbit-visualizer-card {
+  padding: 0.9rem 1.05rem;
+  border-radius: 20px;
+  background: rgba(17, 28, 58, 0.92);
+  border: 1.5px solid rgba(120, 101, 248, 0.36);
+}
+
+.orbit-stage-wrap {
+  margin: 0.55rem 0 0;
+  padding: 0.6rem;
+  border-radius: 18px;
+}
+
+.orbit-svg {
+  max-width: 390px;
+  max-height: clamp(240px, 38vh, 355px);
+}
+
+.orbit-telemetry-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.55rem;
+}
+
+.orbit-telemetry-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.6rem;
+  border-radius: 12px;
+  background: rgba(9, 15, 38, 0.78);
+  border: 1px solid rgba(148, 179, 255, 0.2);
+}
+
+.orbit-tile-label {
+  display: block;
+  font-size: 0.68rem;
+  color: #aab9d0;
+  font-weight: 600;
+}
+
+.orbit-tile-val {
+  display: block;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+@media (max-width: 680px) {
+  .orbit-telemetry-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

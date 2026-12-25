@@ -65,59 +65,11 @@ export default function ExperimentHomePage({
         </div>
 
         <div className="exp-hero-art">
-          <svg
-            viewBox="0 0 280 220"
-            style={{ width: '100%', maxWidth: 270, height: 'auto' }}
-            role="img"
-            aria-label="Space experiment flask with orbiting planet and rocket"
-          >
-            <defs>
-              <radialGradient id="expHeroGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.35" />
-                <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx="140" cy="110" r="95" fill="url(#expHeroGlow)" />
-            <circle cx="44" cy="40" r="3" fill="#fde047" />
-            <circle cx="236" cy="52" r="2.5" fill="#a5f3fc" />
-            <circle cx="228" cy="176" r="3" fill="#c084fc" />
-            <ellipse
-              cx="140"
-              cy="115"
-              rx="88"
-              ry="34"
-              transform="rotate(-18 140 115)"
-              fill="none"
-              stroke="#38bdf8"
-              strokeWidth="2.5"
-              strokeDasharray="6 6"
-            />
-            <path
-              d="M124 44 L156 44 L156 76 L186 144 C190 154 183 166 172 166 L108 166 C97 166 90 154 94 144 L124 76 Z"
-              fill="rgba(15, 23, 42, 0.85)"
-              stroke="#67e8f9"
-              strokeWidth="3.5"
-            />
-            <path
-              d="M104 132 L176 132 L183 147 C186 155 180 162 171 162 L109 162 C100 162 94 155 97 147 Z"
-              fill="#22d3ee"
-              opacity="0.82"
-            />
-            <circle cx="128" cy="146" r="5" fill="#fde047" />
-            <circle cx="148" cy="138" r="4" fill="#c084fc" />
-            <circle cx="158" cy="150" r="3.5" fill="#ffffff" />
-            <circle cx="212" cy="84" r="16" fill="#fbbf24" />
-            <ellipse
-              cx="212"
-              cy="84"
-              rx="26"
-              ry="7"
-              transform="rotate(-18 212 84)"
-              fill="none"
-              stroke="#fde68a"
-              strokeWidth="2.5"
-            />
-          </svg>
+          <img
+            src="/assets/kid-astronaut-moon.jpg"
+            alt="Friendly Vyom Drishti astronaut ready for space experiments"
+            className="exp-hero-astro"
+          />
         </div>
       </section>
 

@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Rocket, Satellite } from 'lucide-react';
+import { ArrowLeft, FolderOpen, Rocket, Satellite, Trash2 } from 'lucide-react';
+import { EARTH_RADIUS_KM } from '../data/satellitesData';
 import {
   fetchSatellites,
   getInitialSatellites,
 } from '../services/satelliteService';
+import {
+  calculateCircularOrbitalPeriod,
+  calculateCircularOrbitalSpeed,
+} from '../simulation/orbitalMechanics';
 import useSatelliteSimulation from '../hooks/useSatelliteSimulation';
 import { apiRequest } from '../services/apiClient';
 import SatelliteSelector from './SatelliteSelector';
@@ -11,6 +16,8 @@ import EarthOrbitVisualizer from './EarthOrbitVisualizer';
 import SatelliteInfoPanel from './SatelliteInfoPanel';
 import SatelliteMovementChart from './SatelliteMovementChart';
 import './SatelliteLabPage.css';
+
+const EARTH_MASS_KG = 5.9722e24;
 
 export default function SatelliteLabPage({
   onBackToHome,
@@ -28,20 +35,25 @@ export default function SatelliteLabPage({
   const [isSaving, setIsSaving] = useState(false);
   const [savedConfigurations, setSavedConfigurations] = useState([]);
   const [savedLoading, setSavedLoading] = useState(true);
+  const [showSavedDrawer, setShowSavedDrawer] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
-    fetchSatellites().then((data) => {
-      if (!isMounted) return;
-      setSatellites(data);
-      setSelectedSatelliteId(data.find((satellite) => satellite.id === 'iss')?.id || data[0]?.id || '');
-      setCatalogStatus(data.length ? 'ready' : 'empty');
-    }).catch((requestError) => {
-      if (!isMounted) return;
-      setSatellites([]);
-      setCatalogError(requestError.message || 'Could not load the satellite catalog.');
-      setCatalogStatus('error');
-    });
+    fetchSatellites()
+      .then((data) => {
+        if (!isMounted) return;
+        setSatellites(data);
+        setSelectedSatelliteId(
+          data.find((satellite) => satellite.id === 'iss')?.id || data[0]?.id || ''
+        );
+        setCatalogStatus(data.length ? 'ready' : 'empty');
+      })
+      .catch((requestError) => {
+        if (!isMounted) return;
+        setSatellites([]);
+        setCatalogError(requestError.message || 'Could not load the satellite catalog.');
+        setCatalogStatus('error');
+      });
     return () => {
       isMounted = false;
     };
@@ -51,7 +63,11 @@ export default function SatelliteLabPage({
     setSavedLoading(true);
     try {
       const data = await apiRequest('/api/kid/experiments');
-      setSavedConfigurations((data.items || []).filter((item) => item.labName === 'Satellite Lab' && item.status === 'saved'));
+      setSavedConfigurations(
+        (data.items || []).filter(
+          (item) => item.labName === 'Satellite Lab' && item.status === 'saved'
+        )
+      );
     } catch (error) {
       setSaveError(error.message || 'Could not load your saved satellite configurations.');
       setSavedConfigurations([]);
@@ -60,15 +76,47 @@ export default function SatelliteLabPage({
     }
   }, []);
 
-  useEffect(() => { loadSavedConfigurations(); }, [loadSavedConfigurations]);
+  useEffect(() => {
+    loadSavedConfigurations();
+  }, [loadSavedConfigurations]);
 
   const selectedSatellite =
-    satellites.find((sat) => sat.id === selectedSatelliteId) || satellites[0] || getInitialSatellites()[0];
+    satellites.find((sat) => sat.id === selectedSatelliteId) ||
+    satellites[0] ||
+    getInitialSatellites()[0];
 
-  const simulationSatellite = useMemo(() => ({
-    ...selectedSatellite,
-    metrics: { ...selectedSatellite.metrics, altitudeKm },
-  }), [selectedSatellite, altitudeKm]);
+  // Recalculate real orbital period, orbital speed, and visual orbit size when altitude changes
+  const orbitRadiusM = (EARTH_RADIUS_KM + Number(altitudeKm)) * 1000;
+  const orbitalSpeedKms = useMemo(
+    () => calculateCircularOrbitalSpeed(orbitRadiusM, EARTH_MASS_KG) / 1000,
+    [orbitRadiusM]
+  );
+  const recalculatedPeriodMin = useMemo(
+    () => Number((calculateCircularOrbitalPeriod(orbitRadiusM, EARTH_MASS_KG) / 60).toFixed(1)),
+    [orbitRadiusM]
+  );
+
+  const simulationSatellite = useMemo(() => {
+    const ratio = Math.min(1, Math.max(0, (altitudeKm - 100) / (40000 - 100)));
+    const visualRadiusX = Math.round(92 + Math.sqrt(ratio) * 68);
+    const visualRadiusY = Math.round(visualRadiusX * 0.84);
+    const baseRate = Math.max(1.8, recalculatedPeriodMin / 42);
+
+    return {
+      ...selectedSatellite,
+      metrics: {
+        ...selectedSatellite.metrics,
+        altitudeKm,
+        orbitalPeriodMin: recalculatedPeriodMin,
+      },
+      simulation: {
+        ...selectedSatellite.simulation,
+        visualOrbitRadiusX: visualRadiusX,
+        visualOrbitRadiusY: visualRadiusY,
+        baseSimMinutesPerSec: baseRate,
+      },
+    };
+  }, [selectedSatellite, altitudeKm, recalculatedPeriodMin]);
 
   const {
     isPlaying,
@@ -96,11 +144,23 @@ export default function SatelliteLabPage({
             <p role="status">Loading satellite catalog…</p>
           ) : (
             <div className="auth-error" role="alert">
-              <p>{catalogStatus === 'empty' ? 'No active satellites are saved in the space catalog yet.' : catalogError}</p>
-              <button type="button" className="admin-btn-ghost" onClick={() => setRetryCount((count) => count + 1)}>Try again</button>
+              <p>
+                {catalogStatus === 'empty'
+                  ? 'No active satellites are saved in the space catalog yet.'
+                  : catalogError}
+              </p>
+              <button
+                type="button"
+                className="sat-hdr-btn"
+                onClick={() => setRetryCount((count) => count + 1)}
+              >
+                Try again
+              </button>
             </div>
           )}
-          <button type="button" className="btn-back-home" onClick={onBackToHome}>Back to Home</button>
+          <button type="button" className="sat-hdr-btn" onClick={onBackToHome}>
+            Back to Home
+          </button>
         </div>
       </div>
     );
@@ -111,6 +171,7 @@ export default function SatelliteLabPage({
       satellites.find((sat) => sat.id === satelliteId) || satellites[0];
     setSelectedSatelliteId(satelliteId);
     setAltitudeKm(Number(nextSatellite.metrics?.altitudeKm) || 400);
+    setSaveMessage('');
     resetSimulation(nextSatellite);
   };
 
@@ -123,14 +184,19 @@ export default function SatelliteLabPage({
         method: 'POST',
         body: JSON.stringify({
           labName: 'Satellite Lab',
-          activityTitle: `${selectedSatellite.name} satellite configuration`,
-          summary: `Saved satellite simulation configuration for ${selectedSatellite.name}.`,
+          activityTitle: `${selectedSatellite.name} (${altitudeKm.toLocaleString()} km)`,
+          summary: `Saved satellite simulation configuration for ${selectedSatellite.name} at ${altitudeKm.toLocaleString()} km.`,
           status: 'saved',
-          metrics: { satelliteId: simulationSatellite.id, configuration: simulationSatellite, orbitState },
+          metrics: {
+            satelliteId: simulationSatellite.id,
+            altitudeKm,
+            configuration: simulationSatellite,
+            orbitState,
+          },
         }),
       });
       await loadSavedConfigurations();
-      setSaveMessage('Satellite configuration saved to your account.');
+      setSaveMessage('Saved to your account!');
     } catch (error) {
       setSaveError(error.message || 'Could not save this satellite configuration.');
     } finally {
@@ -138,23 +204,63 @@ export default function SatelliteLabPage({
     }
   };
 
+  const handleLoadSaved = (item) => {
+    const satId = item.metrics?.satelliteId || item.metrics?.configuration?.id;
+    const alt =
+      item.metrics?.altitudeKm || item.metrics?.configuration?.metrics?.altitudeKm;
+    if (satId) setSelectedSatelliteId(satId);
+    if (alt) setAltitudeKm(Number(alt));
+    setShowSavedDrawer(false);
+    setSaveMessage(`Loaded "${item.activityTitle}"`);
+  };
+
+  const handleDeleteSaved = async (id) => {
+    try {
+      await apiRequest(`/api/kid/experiments/${id}`, { method: 'DELETE' });
+      setSavedConfigurations((prev) => prev.filter((item) => item._id !== id));
+    } catch (error) {
+      setSaveError(error.message || 'Could not delete saved configuration.');
+    }
+  };
+
   return (
     <div className="satellite-lab-page">
       <div className="container">
-        <div className="sat-lab-topbar">
-          <button
-            type="button"
-            className="btn-back-home"
-            onClick={onBackToHome}
-          >
-            <ArrowLeft size={18} aria-hidden="true" />
-            <span>Back to Home</span>
-          </button>
+        {/* Compact Header */}
+        <header className="sat-lab-header">
+          <div className="sat-lab-header-left">
+            <button type="button" className="sat-hdr-btn" onClick={onBackToHome}>
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>Back to Home</span>
+            </button>
+
+            <div className="sat-lab-icon-badge" aria-hidden="true">
+              <Satellite size={22} color="#38bdf8" />
+            </div>
+
+            <div>
+              <h1 className="sat-lab-title">
+                Satellite <span className="sat-lab-title-accent">Lab</span>
+              </h1>
+              <p className="sat-lab-subtitle">
+                Explore real and virtual satellites, change their orbits, and see how they work!
+              </p>
+            </div>
+          </div>
 
           <div className="sat-lab-topbar-right">
             <button
               type="button"
-              className="btn-open-rocket-builder"
+              className="sat-hdr-btn"
+              onClick={() => setShowSavedDrawer((v) => !v)}
+            >
+              <FolderOpen size={15} aria-hidden="true" />
+              <span>Saved ({savedConfigurations.length})</span>
+            </button>
+
+            <button
+              type="button"
+              className="sat-hdr-btn"
               onClick={onOpenRocketBuilder}
             >
               <Rocket size={15} aria-hidden="true" />
@@ -163,72 +269,81 @@ export default function SatelliteLabPage({
 
             <button
               type="button"
-              className="btn-open-rocket-launch"
+              className="sat-hdr-btn is-accent"
               onClick={onOpenRocketLaunch}
             >
               <Rocket size={15} aria-hidden="true" />
               <span>Launch Simulator</span>
             </button>
-
-            <div className="sat-lab-badge">
-              <Satellite size={15} aria-hidden="true" />
-              <span>Satellite Lab • Simulated Orbits</span>
-            </div>
           </div>
-        </div>
-
-        <header className="sat-lab-hero">
-          <h1 className="sat-lab-title">
-            <span className="sat-lab-title-accent">Satellite Lab</span>
-          </h1>
-          <p className="sat-lab-subtitle">
-            Watch space explorers travel around Earth!
-          </p>
         </header>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-          <button type="button" className="admin-btn-primary" disabled={isSaving} onClick={handleSaveConfiguration}>
-            {isSaving ? 'Saving…' : 'Save Satellite Configuration'}
-          </button>
-          {saveMessage && <span role="status">{saveMessage}</span>}
-          {saveError && <span className="auth-error" role="alert">{saveError}</span>}
-        </div>
-        <section className="kid-card" aria-label="Saved satellite configurations">
-          <h2 className="kid-card-title">Your Saved Configurations</h2>
-          {savedLoading ? <p role="status">Loading saved configurations…</p> : savedConfigurations.length === 0 ? (
-            <p>No satellite configurations saved yet.</p>
-          ) : savedConfigurations.map((item) => (
-            <div key={item._id} style={{ marginBottom: '0.6rem' }}>
-              <strong>{item.activityTitle}</strong>
-              <p style={{ color: 'var(--text-secondary)', margin: '0.2rem 0' }}>{item.summary}</p>
-              <small>{new Date(item.createdAt).toLocaleDateString()}</small>
-            </div>
-          ))}
-        </section>
+        {saveError && (
+          <div className="auth-error" role="alert" style={{ marginBottom: '0.65rem' }}>
+            {saveError}
+          </div>
+        )}
 
+        {/* Collapsible Saved Configurations Drawer */}
+        {showSavedDrawer && (
+          <section className="sat-saved-drawer" aria-label="Saved satellite configurations">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong style={{ fontSize: '0.96rem' }}>
+                Your Saved Satellite Configurations ({savedConfigurations.length})
+              </strong>
+              <button
+                type="button"
+                className="sat-hdr-btn"
+                onClick={() => setShowSavedDrawer(false)}
+              >
+                Close
+              </button>
+            </div>
+            {savedLoading ? (
+              <p role="status" style={{ margin: '0.5rem 0 0', color: '#aab9d0' }}>
+                Loading saved configurations…
+              </p>
+            ) : savedConfigurations.length === 0 ? (
+              <p style={{ margin: '0.5rem 0 0', color: '#aab9d0', fontSize: '0.86rem' }}>
+                No satellite configurations saved yet. Adjust an orbit and click &ldquo;Save Satellite Configuration&rdquo;!
+              </p>
+            ) : (
+              <div className="sat-saved-list">
+                {savedConfigurations.map((item) => (
+                  <div key={item._id} className="sat-saved-chip">
+                    <span style={{ fontSize: '0.84rem', fontWeight: 700 }}>
+                      {item.activityTitle}
+                    </span>
+                    <button
+                      type="button"
+                      className="sat-speed-pill is-active"
+                      onClick={() => handleLoadSaved(item)}
+                    >
+                      Load
+                    </button>
+                    <button
+                      type="button"
+                      className="sat-speed-pill"
+                      onClick={() => handleDeleteSaved(item._id)}
+                      aria-label={`Delete ${item.activityTitle}`}
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* 4 Satellite Selection Cards in One Row */}
         <SatelliteSelector
           satellites={satellites}
           selectedSatelliteId={selectedSatellite.id}
           onSelectSatellite={handleSelectSatellite}
         />
 
-        <section className="kid-card" style={{ margin: '1rem 0' }} aria-label="Temporary satellite configuration">
-          <h2 className="kid-card-title">Test a Temporary Configuration</h2>
-          <label htmlFor="satellite-altitude-config">
-            Orbit altitude: {Number(altitudeKm).toLocaleString()} km
-          </label>
-          <input
-            id="satellite-altitude-config"
-            type="range"
-            min="100"
-            max="40000"
-            step="100"
-            value={altitudeKm}
-            onChange={(event) => setAltitudeKm(Number(event.target.value))}
-          />
-          <p>Changes affect only this simulation. Save the configuration above to keep a copy in your account.</p>
-        </section>
-
+        {/* 2-Column Main Workspace: 52% Earth Simulation | 48% Controls & Info */}
         <div className="sat-lab-workspace">
           <EarthOrbitVisualizer
             satellite={simulationSatellite}
@@ -238,11 +353,26 @@ export default function SatelliteLabPage({
             speedMultiplier={speedMultiplier}
             onChangeSpeed={setSpeedMultiplier}
             onResetSimulation={() => resetSimulation(simulationSatellite)}
+            showControls={false}
           />
 
-          <SatelliteInfoPanel satellite={simulationSatellite} />
+          <SatelliteInfoPanel
+            satellite={simulationSatellite}
+            altitudeKm={altitudeKm}
+            onChangeAltitude={setAltitudeKm}
+            orbitalSpeedKms={orbitalSpeedKms}
+            isPlaying={isPlaying}
+            onTogglePlay={togglePlay}
+            speedMultiplier={speedMultiplier}
+            onChangeSpeed={setSpeedMultiplier}
+            onResetSimulation={() => resetSimulation(simulationSatellite)}
+            onSaveConfiguration={handleSaveConfiguration}
+            isSaving={isSaving}
+            saveMessage={saveMessage}
+          />
         </div>
 
+        {/* Full-Width Orbit Telemetry */}
         <SatelliteMovementChart
           satellite={simulationSatellite}
           history={history}

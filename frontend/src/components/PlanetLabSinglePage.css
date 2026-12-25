@@ -1,0 +1,456 @@
+/* =====================================================================
+   VYOM DRISHTI — PLANET LAB SINGLE-PAGE LAYOUT (COMPACT DESKTOP VIEWPORT)
+   Fits active workspace cleanly inside 1366×768 and 1440×900 without clipping.
+   ===================================================================== */
+
+.plab-page {
+  padding: 0 0 0.75rem;
+  color: #f8fafc;
+}
+
+.plab-container {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* Compact Header */
+.plab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.plab-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.plab-flask-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(120, 101, 248, 0.32), rgba(17, 28, 58, 0.92));
+  border: 1.5px solid rgba(155, 125, 251, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(120, 101, 248, 0.32);
+  flex-shrink: 0;
+}
+
+.plab-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.plab-title {
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 900;
+  color: #f8fafc;
+  margin: 0;
+  line-height: 1.08;
+}
+
+.plab-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.68rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #6d28d9, #7865f8);
+  border: 1px solid rgba(196, 181, 253, 0.45);
+  color: #f5f3ff;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.plab-subtitle {
+  margin: 0.1rem 0 0;
+  color: #aab9d0;
+  font-size: 0.88rem;
+}
+
+.plab-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Single Horizontal Row of 6 Experiment Buttons */
+.plab-tabs-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.plab-tab-btn {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.56rem 0.65rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(148, 163, 184, 0.24);
+  background: rgba(17, 28, 58, 0.88);
+  color: #e2e8f0;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.plab-tab-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(120, 101, 248, 0.68);
+  background: rgba(28, 38, 82, 0.95);
+}
+
+.plab-tab-btn.is-active {
+  background: linear-gradient(180deg, #9b7dfb 0%, #7865f8 58%, #5b47e0 100%);
+  border-color: rgba(221, 214, 254, 0.85);
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(120, 101, 248, 0.48);
+}
+
+.plab-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Smooth workspace transition */
+.plab-workspace-enter {
+  animation: plab-fade-up 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+@keyframes plab-fade-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 55% / 45% Side-by-Side Workspace */
+.plab-sim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.plab-panel-card {
+  padding: 0.85rem 1rem;
+  border-radius: 18px;
+  background: rgba(17, 28, 58, 0.9);
+  border: 1.5px solid rgba(120, 101, 248, 0.34);
+  box-shadow: 0 12px 26px rgba(3, 7, 24, 0.42);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.plab-orbit-shell {
+  padding: 0.7rem 0.85rem;
+}
+
+.plab-orbit-shell .orbit-canvas-card {
+  padding: 0.4rem 0 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  flex: 1;
+}
+
+.plab-orbit-shell .orbit-stage-box {
+  margin: 0.45rem 0;
+  padding: 0.45rem 0.6rem;
+  flex: 1;
+}
+
+.plab-orbit-shell .orbit-2d-svg {
+  width: 100%;
+  max-width: 100%;
+  max-height: clamp(235px, 38vh, 360px);
+  height: auto;
+  margin-inline: auto;
+}
+
+.plab-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  margin-bottom: 0.4rem;
+}
+
+.plab-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.plab-panel-desc {
+  margin: 0.12rem 0 0;
+  color: #aab9d0;
+  font-size: 0.82rem;
+}
+
+.plab-planet-select {
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  background: rgba(9, 15, 38, 0.88);
+  color: #f8fafc;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+/* 3 Compact Bottom Info Cards */
+.plab-bottom-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.plab-mini-card {
+  padding: 0.72rem 0.9rem;
+  border-radius: 16px;
+  background: rgba(17, 28, 58, 0.88);
+  border: 1px solid rgba(120, 101, 248, 0.28);
+  box-shadow: 0 8px 20px rgba(3, 7, 24, 0.36);
+}
+
+.plab-mini-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0 0 0.45rem;
+}
+
+.plab-metrics-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.plab-metric-tile {
+  padding: 0.5rem 0.65rem;
+  border-radius: 12px;
+  background: rgba(9, 15, 38, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.plab-metric-label {
+  display: block;
+  font-size: 0.72rem;
+  color: #aab9d0;
+  font-weight: 600;
+}
+
+.plab-metric-val {
+  display: block;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 1.04rem;
+  font-weight: 900;
+  color: #f8fafc;
+  margin-top: 0.1rem;
+}
+
+.plab-metric-sub {
+  display: block;
+  font-size: 0.7rem;
+  color: #4de1d2;
+  margin-top: 0.08rem;
+}
+
+/* Sliders & Controls for Gravity / Weight / Orbit Exp */
+.plab-slider-row {
+  margin-bottom: 0.7rem;
+}
+
+.plab-slider-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-bottom: 0.28rem;
+}
+
+.plab-slider-val {
+  color: #ffc857;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+}
+
+.plab-range {
+  width: 100%;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.plab-bar-compare {
+  margin-top: 0.65rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.plab-bar-track {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(9, 15, 38, 0.72);
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.plab-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.plab-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.46rem 0.9rem;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #7865f8, #9b7dfb);
+  color: #ffffff;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.plab-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.44rem 0.82rem;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(9, 15, 38, 0.75);
+  color: #bae6fd;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.plab-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.26rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: rgba(77, 225, 210, 0.16);
+  border: 1px solid rgba(77, 225, 210, 0.45);
+  color: #4de1d2;
+}
+
+.plab-status-chip.is-escape {
+  background: rgba(251, 113, 133, 0.16);
+  border-color: rgba(251, 113, 133, 0.48);
+  color: #fda4af;
+}
+
+.plab-inline-toast {
+  padding: 0.4rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(77, 225, 210, 0.14);
+  border: 1px solid rgba(77, 225, 210, 0.4);
+  color: #99f6e4;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.plab-astro-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9rem;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 45%, rgba(120, 101, 248, 0.26), rgba(9, 15, 38, 0.85));
+  border: 1px solid rgba(120, 101, 248, 0.32);
+  text-align: center;
+}
+
+.plab-astro-img {
+  width: 170px;
+  height: 170px;
+  border-radius: 22px;
+  object-fit: cover;
+  margin-bottom: 0.65rem;
+  border: 2px solid rgba(56, 189, 248, 0.45);
+  animation: kid-float-gentle 5.5s ease-in-out infinite;
+}
+
+/* Responsive */
+@media (max-width: 1180px) {
+  .plab-tabs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .plab-sim-grid {
+    grid-template-columns: 1fr;
+  }
+  .plab-bottom-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 780px) {
+  .plab-tabs-grid {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 0.35rem;
+    scroll-snap-type: x proximity;
+  }
+  .plab-tab-btn {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  .plab-bottom-cards,
+  .plab-metrics-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plab-workspace-enter,
+  .plab-astro-img {
+    animation: none !important;
+  }
+}

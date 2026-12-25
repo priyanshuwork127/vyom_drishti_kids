@@ -1,7 +1,7 @@
-import { AlertTriangle, CheckCircle2, Gauge, ShieldCheck, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Gauge, Rocket, ShieldCheck, XCircle } from 'lucide-react';
 import './RocketPerformancePanel.css';
 
-export default function RocketPerformancePanel({ performance }) {
+export default function RocketPerformancePanel({ performance, onOpenRocketLaunch }) {
   const { metrics, readiness } = performance;
   const twrPercent = Math.min(100, Math.round((metrics.twr / 2.5) * 100));
 
@@ -140,6 +140,17 @@ export default function RocketPerformancePanel({ performance }) {
         <p className="readiness-note">
           Readiness checks combine structural payload limits, tank sizing, propellant mass ratio (≥ 20%), and liftoff TWR (≥ 1.15).
         </p>
+
+        {onOpenRocketLaunch && (
+          <button
+            type="button"
+            className="btn-launch-simulator perf-launch-cta"
+            onClick={onOpenRocketLaunch}
+          >
+            <Rocket size={16} aria-hidden="true" />
+            <span>Launch Simulator</span>
+          </button>
+        )}
       </article>
     </section>
   );

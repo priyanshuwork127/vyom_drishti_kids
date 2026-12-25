@@ -1,12 +1,19 @@
+const CATEGORY_DEFAULT_IMAGES = {
+  'satellite-experiments': '/assets/card-satellite-lab.jpg',
+  'rocket-experiments': '/assets/card-rocket-builder.jpg',
+  'solar-system-experiments': '/assets/card-solar-playground.jpg',
+};
+
 export default function ExperimentCoverIllustration({
   categoryId,
   coverImageUrl,
   title = 'Space Experiment',
 }) {
-  if (coverImageUrl) {
+  const imageSrc = coverImageUrl || CATEGORY_DEFAULT_IMAGES[categoryId];
+  if (imageSrc) {
     return (
       <img
-        src={coverImageUrl}
+        src={imageSrc}
         alt={title}
         style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
       />

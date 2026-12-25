@@ -1,4 +1,4 @@
-import { Gauge, Info, Pause, Play, RotateCcw } from 'lucide-react';
+import { ArrowUpFromLine, Clock, Compass, Gauge, Info, Pause, Play, RefreshCw, RotateCcw } from 'lucide-react';
 import { SATELLITE_SIMULATION_SPEEDS } from '../data/satellitesData';
 import {
   EARTH_VISUAL_RADIUS,
@@ -15,6 +15,7 @@ export default function EarthOrbitVisualizer({
   speedMultiplier,
   onChangeSpeed,
   onResetSimulation,
+  showControls = true,
 }) {
   const { simulation } = satellite;
   const { x, y, angleDeg, simTimeMinutes, orbitsCompleted, altitudeKm } = orbitState;
@@ -26,8 +27,7 @@ export default function EarthOrbitVisualizer({
     >
       <div className="orbit-top-badges">
         <span className="sim-data-badge">
-          <Info size={14} aria-hidden="true" />
-          <span>SIMULATED DATA • Illustrative Orbit Scale</span>
+          <span>Orbit Simulation • {satellite.shortName}</span>
         </span>
 
         <span className="orbit-live-readout" aria-live="polite">
@@ -205,22 +205,39 @@ export default function EarthOrbitVisualizer({
         </svg>
 
         <div className="orbit-telemetry-strip">
-          <span className="orbit-telemetry-pill">
-            Sim Time: {simTimeMinutes.toFixed(1)} min
-          </span>
-          <span className="orbit-telemetry-pill">
-            Orbit Angle: {angleDeg}°
-          </span>
-          <span className="orbit-telemetry-pill">
-            Sim Altitude: {altitudeKm.toLocaleString()} km
-          </span>
-          <span className="orbit-telemetry-pill">
-            Loops Completed: {orbitsCompleted}
-          </span>
+          <div className="orbit-telemetry-tile">
+            <Clock size={14} color="#38bdf8" aria-hidden="true" />
+            <div>
+              <span className="orbit-tile-label">Sim Time</span>
+              <strong className="orbit-tile-val">{simTimeMinutes.toFixed(1)} min</strong>
+            </div>
+          </div>
+          <div className="orbit-telemetry-tile">
+            <Compass size={14} color="#c084fc" aria-hidden="true" />
+            <div>
+              <span className="orbit-tile-label">Orbit Angle</span>
+              <strong className="orbit-tile-val">{angleDeg}°</strong>
+            </div>
+          </div>
+          <div className="orbit-telemetry-tile">
+            <ArrowUpFromLine size={14} color="#4de1d2" aria-hidden="true" />
+            <div>
+              <span className="orbit-tile-label">Altitude</span>
+              <strong className="orbit-tile-val">{altitudeKm.toLocaleString()} km</strong>
+            </div>
+          </div>
+          <div className="orbit-telemetry-tile">
+            <RefreshCw size={14} color="#ffc857" aria-hidden="true" />
+            <div>
+              <span className="orbit-tile-label">Loops Completed</span>
+              <strong className="orbit-tile-val">{orbitsCompleted}</strong>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="orbit-controls-panel" aria-label="Experiment controls">
+      {showControls && (
+        <div className="orbit-controls-panel" aria-label="Experiment controls">
         <div className="orbit-primary-actions">
           <button
             type="button"
@@ -275,13 +292,14 @@ export default function EarthOrbitVisualizer({
           </div>
         </div>
 
-        <p className="orbit-disclaimer-note">
-          <Info size={16} color="#22d3ee" style={{ flexShrink: 0, marginTop: '1px' }} aria-hidden="true" />
-          <span>
-            Speed and reset controls only change this learning simulation—real satellites stay on their own orbits in space!
-          </span>
-        </p>
-      </div>
+          <p className="orbit-disclaimer-note">
+            <Info size={16} color="#22d3ee" style={{ flexShrink: 0, marginTop: '1px' }} aria-hidden="true" />
+            <span>
+              Speed and reset controls only change this learning simulation—real satellites stay on their own orbits in space!
+            </span>
+          </p>
+        </div>
+      )}
     </section>
   );
 }
