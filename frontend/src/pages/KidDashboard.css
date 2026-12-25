@@ -1,151 +1,674 @@
-.kid-dashboard-page {
-  padding: 2rem 0 4rem;
-  text-align: left;
+/* =====================================================================
+   VYOM DRISHTI — KID DASHBOARD REDESIGN (REFERENCE-FAITHFUL)
+   ===================================================================== */
+
+.kid-dash-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
 }
 
-.kid-hero-banner {
+.kid-status-banner {
+  padding: 0.7rem 1rem;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: rgba(17, 28, 58, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #bae6fd;
+}
+
+.kid-status-banner.is-success {
+  border-color: rgba(77, 225, 210, 0.45);
+  background: rgba(77, 225, 210, 0.12);
+  color: #99f6e4;
+}
+
+.kid-status-banner.is-error {
+  border-color: rgba(251, 113, 133, 0.45);
+  background: rgba(251, 113, 133, 0.12);
+  color: #fecdd3;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-  padding: 1.75rem;
-  border-radius: 30px;
-  background:
-    radial-gradient(circle at 80% 20%, rgba(34, 211, 238, 0.22) 0%, transparent 45%),
-    linear-gradient(145deg, rgba(22, 30, 82, 0.92) 0%, rgba(13, 18, 52, 0.94) 100%);
-  border: 2px solid rgba(103, 232, 249, 0.35);
-  box-shadow: var(--shadow-card);
-  margin-bottom: 1.5rem;
+  gap: 0.75rem;
 }
 
-.kid-hero-left {
+.kid-hero-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: end;
+  padding: 0.4rem 0 0.2rem;
+}
+
+.kid-deco-saturn {
+  position: absolute;
+  top: -12px;
+  right: 17%;
+  width: 112px;
+  opacity: 0.95;
+  pointer-events: none;
+  z-index: 0;
+  animation: kid-float-slow 7s ease-in-out infinite;
+}
+
+.kid-deco-galaxy {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  width: 136px;
+  opacity: 0.82;
+  pointer-events: none;
+  z-index: 0;
+  animation: kid-spin-slow 55s linear infinite;
+}
+
+.kid-astronaut-col {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 360px;
+}
+
+.kid-astronaut-frame {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  border-radius: 28px;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 52%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 90% at 50% 52%, #000 62%, transparent 100%);
+  animation: kid-float-gentle 5.8s ease-in-out infinite;
+}
+
+.kid-astronaut-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  filter: drop-shadow(0 18px 34px rgba(120, 101, 248, 0.35));
+}
+
+.kid-hero-right-col {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.kid-welcome-head {
+  padding-right: 110px;
+}
+
+.kid-welcome-title {
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: clamp(2.1rem, 3.8vw, 3.15rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: #f8fafc;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.kid-welcome-gold {
+  display: inline-block;
+  color: #ffc857;
+  text-shadow: 0 4px 20px rgba(255, 200, 87, 0.38);
+}
+
+.kid-spark-rays {
+  display: inline-block;
+  margin-left: 0.35rem;
+  font-size: 0.72em;
+  color: #ffc857;
+  vertical-align: middle;
+}
+
+.kid-welcome-sub {
+  margin: 0.5rem 0 0;
+  color: #aab9d0;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  max-width: 48ch;
+}
+
+.kid-welcome-sub strong {
+  color: #f8fafc;
+}
+
+.kid-four-labs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.95rem;
+}
+
+.kid-lab-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.75rem 0.85rem 0.95rem;
+  border-radius: 20px;
+  text-align: center;
+  border: 1.5px solid rgba(120, 101, 248, 0.45);
+  background: #111c3a;
+  box-shadow: 0 14px 32px rgba(3, 7, 24, 0.52);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+}
+
+.kid-lab-card:hover {
+  transform: translateY(-5px);
+}
+
+.kid-lab-card.theme-purple {
+  background: linear-gradient(180deg, rgba(88, 60, 198, 0.46) 0%, rgba(28, 22, 82, 0.95) 100%);
+  border-color: rgba(155, 125, 251, 0.78);
+  box-shadow: 0 14px 34px rgba(120, 101, 248, 0.34);
+}
+
+.kid-lab-card.theme-blue {
+  background: linear-gradient(180deg, rgba(14, 116, 200, 0.44) 0%, rgba(12, 34, 84, 0.95) 100%);
+  border-color: rgba(56, 189, 248, 0.78);
+  box-shadow: 0 14px 34px rgba(56, 189, 248, 0.28);
+}
+
+.kid-lab-card.theme-gold {
+  background: linear-gradient(180deg, rgba(202, 106, 40, 0.5) 0%, rgba(62, 28, 44, 0.96) 100%);
+  border-color: rgba(255, 200, 87, 0.78);
+  box-shadow: 0 14px 34px rgba(255, 154, 60, 0.28);
+}
+
+.kid-lab-card.theme-teal {
+  background: linear-gradient(180deg, rgba(16, 148, 136, 0.44) 0%, rgba(12, 36, 56, 0.96) 100%);
+  border-color: rgba(77, 225, 210, 0.78);
+  box-shadow: 0 14px 34px rgba(77, 225, 210, 0.26);
+}
+
+.kid-lab-media {
+  width: 100%;
+  aspect-ratio: 1.15 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 0.7rem;
+  background: rgba(9, 15, 38, 0.55);
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: center;
 }
 
-.kid-hero-title {
-  font-size: clamp(1.65rem, 3vw, 2.35rem);
+.kid-lab-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.kid-lab-card:hover .kid-lab-media img {
+  transform: scale(1.06);
+}
+
+.kid-lab-title {
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 0.25rem;
+}
+
+.kid-lab-desc {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #d6e1f2;
+  margin: 0 0 0.85rem;
+  flex: 1;
+}
+
+.kid-lab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.58rem 0.9rem;
+  border-radius: 999px;
+  border: none;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.kid-lab-btn:hover {
+  transform: scale(1.03);
+  filter: brightness(1.08);
+}
+
+.kid-lab-btn.btn-purple {
+  background: linear-gradient(135deg, #9b7dfb, #7865f8);
   color: #ffffff;
 }
 
-.kid-hero-sub {
-  font-size: 0.98rem;
-  color: var(--text-secondary);
-  margin-top: 0.2rem;
+.kid-lab-btn.btn-blue {
+  background: linear-gradient(135deg, #56ccf2, #38bdf8);
+  color: #082f49;
 }
 
-.kid-stats-pills {
+.kid-lab-btn.btn-gold {
+  background: linear-gradient(135deg, #ffd166, #ff9f43);
+  color: #422006;
+}
+
+.kid-lab-btn.btn-teal {
+  background: linear-gradient(135deg, #6ef2e2, #4de1d2);
+  color: #042f2e;
+}
+
+.kid-lower-row {
+  display: grid;
+  grid-template-columns: 1.75fr 0.82fr 1.15fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.kid-widget-card {
+  padding: 1.1rem 1.2rem;
+  border-radius: 20px;
+  background: rgba(17, 28, 58, 0.86);
+  border: 1px solid rgba(120, 101, 248, 0.34);
+  box-shadow: 0 14px 32px rgba(3, 7, 24, 0.45);
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.kid-widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.kid-widget-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.kid-widget-link {
+  background: transparent;
+  border: none;
+  color: #aab9d0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.kid-widget-link:hover {
+  color: #38bdf8;
+}
+
+.kid-mission-spot {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 48px;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.78rem;
+  border-radius: 16px;
+  background: rgba(9, 15, 38, 0.55);
+  border: 1px solid rgba(120, 101, 248, 0.26);
+  flex: 1;
+}
+
+.kid-mission-thumb {
+  width: 80px;
+  height: 80px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #312e81, #7865f8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kid-mission-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kid-mission-spot-title {
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 0.2rem;
+}
+
+.kid-mission-spot-desc {
+  font-size: 0.8rem;
+  color: #aab9d0;
+  margin: 0 0 0.55rem;
+  line-height: 1.4;
+}
+
+.kid-progress-row {
+  display: flex;
+  align-items: center;
   gap: 0.65rem;
 }
 
-.kid-stat-pill {
-  padding: 0.55rem 1rem;
-  border-radius: var(--radius-pill);
-  background: rgba(10, 15, 45, 0.78);
-  border: 1px solid rgba(250, 204, 21, 0.38);
-  color: #fef08a;
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 700;
+.kid-progress-track {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.35);
+  overflow: hidden;
 }
 
-.kid-tabs-row {
+.kid-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7865f8, #c084fc);
+  transition: width 0.3s ease;
+}
+
+.kid-progress-count {
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.kid-play-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #9b7dfb, #7865f8);
+  color: #ffffff;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-  margin-bottom: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(120, 101, 248, 0.45);
+  transition: transform 0.16s ease;
 }
 
-.kid-tab-btn {
+.kid-play-circle:hover {
+  transform: scale(1.07);
+}
+
+.kid-ring-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  flex: 1;
+}
+
+.kid-ring-svg {
+  width: 92px;
+  height: 92px;
+  flex-shrink: 0;
+}
+
+.kid-ring-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.kid-ring-level {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.62rem 1.15rem;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid rgba(148, 179, 255, 0.26);
-  background: var(--surface-glass);
-  color: var(--text-secondary);
-  font-family: var(--font-display);
-  font-size: 0.94rem;
-  font-weight: 700;
+  gap: 0.3rem;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f8fafc;
 }
 
-.kid-tab-btn.is-active {
-  background: linear-gradient(135deg, #fde047 0%, #fb923c 100%);
-  border-color: transparent;
-  color: #16123a;
+.kid-ring-rank {
+  font-size: 0.82rem;
+  color: #aab9d0;
+}
+
+.kid-badges-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  flex: 1;
+  align-items: center;
+}
+
+.kid-hex-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.kid-hex-shield {
+  width: 60px;
+  height: 66px;
+  clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+  background: linear-gradient(160deg, #ffc857 0%, #f59e0b 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  box-shadow: 0 8px 18px rgba(255, 200, 87, 0.25);
+}
+
+.kid-hex-shield.is-locked {
+  background: linear-gradient(160deg, #475569 0%, #1e293b 100%);
+  opacity: 0.65;
+  box-shadow: none;
+}
+
+.kid-hex-inner {
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+  background: linear-gradient(160deg, #3b2a82 0%, #111c3a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kid-hex-name {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  line-height: 1.2;
+}
+
+.kid-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.kid-section-heading {
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 1.7rem;
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0;
+}
+
+.kid-section-sub {
+  color: #aab9d0;
+  font-size: 0.92rem;
+  margin: 0.2rem 0 0;
 }
 
 .kid-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 1rem;
+}
+
+.kid-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.kid-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.kid-kpi-tile {
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  background: rgba(17, 28, 58, 0.86);
+  border: 1px solid rgba(120, 101, 248, 0.28);
+}
+
+.kid-kpi-num {
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: #4de1d2;
+  display: block;
+}
+
+.kid-kpi-label {
+  font-size: 0.8rem;
+  color: #aab9d0;
+  font-weight: 600;
 }
 
 .kid-card {
-  padding: 1.4rem;
-  border-radius: var(--radius-card);
-  background: var(--surface-glass);
-  border: 1.5px solid var(--border-glass);
-  box-shadow: var(--shadow-card);
+  padding: 1.2rem 1.3rem;
+  border-radius: 20px;
+  background: rgba(17, 28, 58, 0.88);
+  border: 1px solid rgba(120, 101, 248, 0.28);
+  box-shadow: 0 12px 28px rgba(3, 7, 24, 0.42);
 }
 
 .kid-card-title {
-  font-size: 1.28rem;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-size: 1.18rem;
+  font-weight: 800;
   color: #ffffff;
-  margin-bottom: 0.85rem;
+  margin: 0 0 0.7rem;
 }
 
-.kid-labs-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
-}
-
-.kid-lab-launch-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
-  padding: 1.15rem;
-  border-radius: 20px;
-  border: 1.5px solid rgba(103, 232, 249, 0.38);
-  background: rgba(14, 20, 58, 0.85);
+.kid-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.56rem 1.05rem;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(135deg, #7865f8, #9b7dfb);
   color: #ffffff;
-  text-align: left;
+  font-family: var(--kid-font-display, 'Nunito', sans-serif);
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
 }
 
-.kid-lab-launch-btn:hover {
-  transform: translateY(-2px);
-  border-color: var(--yellow);
+.kid-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.54rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(17, 28, 58, 0.75);
+  color: #bae6fd;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
 }
 
 .kid-knowledge-img {
   width: 100%;
-  max-height: 200px;
+  height: 165px;
   object-fit: cover;
-  border-radius: 16px;
+  border-radius: 14px;
   margin-bottom: 0.75rem;
 }
 
-.kid-feedback-confirm {
-  padding: 0.75rem 1rem;
-  border-radius: 16px;
-  background: rgba(34, 197, 94, 0.18);
-  border: 1px solid rgba(74, 222, 128, 0.5);
-  color: #bbf7d0;
-  font-weight: 700;
-  margin-bottom: 1rem;
+@media (max-width: 1200px) {
+  .kid-hero-stage {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .kid-four-labs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kid-lower-row {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 820px) {
+  .kid-hero-stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+  .kid-welcome-head {
+    padding-right: 0;
+  }
+  .kid-welcome-sub {
+    margin-inline: auto;
+  }
+  .kid-astronaut-col {
+    min-height: 220px;
+  }
+  .kid-astronaut-frame {
+    max-width: 220px;
+  }
+  .kid-deco-saturn,
+  .kid-deco-galaxy {
+    display: none;
+  }
+  .kid-lower-row,
   .kid-grid-2,
-  .kid-labs-grid {
+  .kid-grid-3,
+  .kid-stats-grid {
     grid-template-columns: 1fr;
   }
 }
 
+@media (max-width: 560px) {
+  .kid-four-labs {
+    grid-template-columns: 1fr;
+  }
+  .kid-mission-spot {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .kid-mission-thumb,
+  .kid-play-circle {
+    margin-inline: auto;
+  }
+}

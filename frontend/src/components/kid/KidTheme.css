@@ -1,0 +1,624 @@
+/* =====================================================================
+   VYOM DRISHTI — KID SECTION DESIGN SYSTEM (ISOLATED FROM ADMIN)
+   Palette matched to reference:
+   Main BG: #090F26 | Card BG: #111C3A | Purple: #7865F8
+   Orbit Blue: #38BDF8 | Stellar Cyan: #4DE1D2 | Solar Gold: #FFC857
+   ===================================================================== */
+
+.kid-shell {
+  --kid-bg: #090f26;
+  --kid-sidebar-bg: rgba(9, 15, 38, 0.92);
+  --kid-card-bg: #111c3a;
+  --kid-card-glass: rgba(17, 28, 58, 0.82);
+  --kid-border: rgba(120, 101, 248, 0.24);
+  --kid-border-soft: rgba(170, 185, 208, 0.16);
+  --kid-purple: #7865f8;
+  --kid-purple-bright: #9b7dfb;
+  --kid-blue: #38bdf8;
+  --kid-cyan: #4de1d2;
+  --kid-gold: #ffc857;
+  --kid-orange: #ff9a3c;
+  --kid-text: #f8fafc;
+  --kid-text-secondary: #aab9d0;
+  --kid-text-muted: #64748b;
+  --kid-font-display: 'Nunito', system-ui, -apple-system, sans-serif;
+  --kid-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: 100vh;
+  background-color: var(--kid-bg);
+  background-image:
+    radial-gradient(ellipse 60% 45% at 72% 8%, rgba(120, 101, 248, 0.24) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 40% at 15% 22%, rgba(56, 189, 248, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse 50% 35% at 88% 72%, rgba(77, 225, 210, 0.12) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 200, 87, 0.12) 0%, transparent 60%);
+  color: var(--kid-text);
+  font-family: var(--kid-font-body);
+  overflow-x: clip;
+}
+
+.kid-shell h1,
+.kid-shell h2,
+.kid-shell h3,
+.kid-shell h4 {
+  font-family: var(--kid-font-display);
+  color: var(--kid-text);
+}
+
+.kid-starfield {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(1.2px 1.2px at 26% 74%, rgba(56, 189, 248, 0.85), transparent),
+    radial-gradient(2px 2px at 38% 12%, rgba(255, 200, 87, 0.85), transparent),
+    radial-gradient(1.5px 1.5px at 54% 28%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 67% 62%, rgba(120, 101, 248, 0.85), transparent),
+    radial-gradient(2px 2px at 82% 24%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(1.2px 1.2px at 91% 46%, rgba(77, 225, 210, 0.8), transparent),
+    radial-gradient(1.4px 1.4px at 44% 86%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.6px 1.6px at 76% 88%, rgba(255, 200, 87, 0.7), transparent),
+    radial-gradient(1.2px 1.2px at 8% 54%, rgba(255, 255, 255, 0.75), transparent);
+  background-size: 460px 420px;
+  animation: kid-stars-twinkle 7s ease-in-out infinite alternate;
+}
+
+.kid-shooting-star {
+  position: fixed;
+  top: 12%;
+  right: 18%;
+  width: 110px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(56, 189, 248, 0.85), #ffffff);
+  border-radius: 999px;
+  opacity: 0;
+  transform: rotate(-28deg);
+  pointer-events: none;
+  z-index: 0;
+  animation: kid-shooting 11s ease-in-out infinite;
+}
+
+@keyframes kid-stars-twinkle {
+  0% { opacity: 0.62; }
+  100% { opacity: 1; }
+}
+
+@keyframes kid-shooting {
+  0%, 84% { opacity: 0; transform: translate(0, 0) rotate(-28deg); }
+  88% { opacity: 0.95; }
+  95%, 100% { opacity: 0; transform: translate(-260px, 140px) rotate(-28deg); }
+}
+
+@keyframes kid-float-gentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes kid-float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+@keyframes kid-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Sidebar */
+.kid-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 0.85rem 1rem;
+  background: linear-gradient(180deg, rgba(11, 18, 46, 0.96) 0%, rgba(9, 15, 38, 0.98) 100%);
+  border-right: 1px solid rgba(120, 101, 248, 0.18);
+  backdrop-filter: blur(12px);
+  overflow-y: auto;
+}
+
+.kid-brand-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.35rem 1.25rem;
+  border: none;
+  background: transparent;
+  color: var(--kid-text);
+  cursor: pointer;
+  text-align: center;
+}
+
+.kid-brand-title {
+  font-family: var(--kid-font-display);
+  font-size: 1.32rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.kid-brand-tagline {
+  font-size: 0.68rem;
+  color: var(--kid-text-secondary);
+  font-weight: 500;
+}
+
+.kid-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  flex: 1;
+}
+
+.kid-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.72rem 0.95rem;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--kid-text-secondary);
+  font-family: var(--kid-font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+}
+
+.kid-nav-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.72rem;
+}
+
+.kid-nav-item:hover {
+  background: rgba(120, 101, 248, 0.14);
+  color: #ffffff;
+}
+
+.kid-nav-item.is-active {
+  background: linear-gradient(135deg, #6f5af6 0%, #9b7dfb 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 22px rgba(120, 101, 248, 0.42);
+}
+
+.kid-nav-sublist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  margin: 0.15rem 0 0.35rem 1.35rem;
+  padding-left: 0.65rem;
+  border-left: 1.5px solid rgba(120, 101, 248, 0.32);
+}
+
+.kid-nav-subitem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.46rem 0.7rem;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--kid-text-secondary);
+  font-family: var(--kid-font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.kid-nav-subitem:hover,
+.kid-nav-subitem.is-active {
+  background: rgba(56, 189, 248, 0.14);
+  color: #f8fafc;
+}
+
+.kid-sidebar-deco {
+  margin-top: auto;
+  padding-top: 1rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.kid-sidebar-sat {
+  display: inline-block;
+  animation: kid-float-slow 5.5s ease-in-out infinite;
+}
+
+/* Main Column & Topbar */
+.kid-main-col {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.95rem 1.6rem 2rem;
+}
+
+.kid-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+  position: relative;
+  z-index: 30;
+}
+
+.kid-mobile-menu-btn {
+  display: none;
+  margin-right: auto;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--kid-border);
+  background: var(--kid-card-glass);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.kid-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: min(310px, 100%);
+  padding: 0.56rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(17, 28, 58, 0.84);
+  border: 1px solid rgba(170, 185, 208, 0.24);
+  backdrop-filter: blur(8px);
+}
+
+.kid-search-box:focus-within {
+  border-color: var(--kid-blue);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+}
+
+.kid-search-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--kid-text);
+  font-family: var(--kid-font-body);
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.kid-search-input::placeholder {
+  color: var(--kid-text-secondary);
+}
+
+.kid-search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  border-radius: 16px;
+  background: #111c3a;
+  border: 1px solid rgba(120, 101, 248, 0.35);
+  box-shadow: 0 18px 36px rgba(3, 7, 24, 0.65);
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  z-index: 60;
+}
+
+.kid-search-result-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.kid-search-result-btn:hover {
+  background: rgba(120, 101, 248, 0.22);
+}
+
+.kid-bell-wrap,
+.kid-profile-wrap {
+  position: relative;
+}
+
+.kid-bell-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(170, 185, 208, 0.22);
+  background: rgba(17, 28, 58, 0.85);
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.kid-bell-dot {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fb7185;
+  border: 2px solid #111c3a;
+}
+
+.kid-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.3rem 0.85rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(170, 185, 208, 0.26);
+  background: rgba(17, 28, 58, 0.88);
+  color: #f8fafc;
+  cursor: pointer;
+}
+
+.kid-profile-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--kid-blue);
+  background: #1e293b;
+  flex-shrink: 0;
+}
+
+.kid-profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kid-profile-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.kid-profile-name {
+  font-family: var(--kid-font-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.kid-profile-level {
+  font-size: 0.72rem;
+  color: var(--kid-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.kid-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 210px;
+  border-radius: 16px;
+  background: #111c3a;
+  border: 1px solid rgba(120, 101, 248, 0.35);
+  box-shadow: 0 20px 40px rgba(3, 7, 24, 0.68);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  z-index: 60;
+}
+
+.kid-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.58rem 0.75rem;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.kid-dropdown-item:hover {
+  background: rgba(120, 101, 248, 0.2);
+}
+
+.kid-dropdown-item.is-danger {
+  color: #fda4af;
+}
+
+.kid-page-content {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Harmonize embedded Kid Lab pages with the new #090F26 / #111C3A Kid design system */
+.kid-shell .planet-lab-page,
+.kid-shell .satellite-lab-page,
+.kid-shell .solar-playground-page,
+.kid-shell .rocket-builder-page,
+.kid-shell .rocket-launch-page,
+.kid-shell .learn-academy-page,
+.kid-shell .exp-page {
+  padding-top: 0.4rem;
+  background: transparent;
+}
+
+.kid-shell .container {
+  width: 100%;
+  max-width: 1320px;
+}
+
+.kid-horizon-bar {
+  margin-top: 1.5rem;
+  height: 18px;
+  border-radius: 999px 999px 0 0;
+  background: radial-gradient(ellipse 65% 100% at 50% 100%, rgba(255, 200, 87, 0.28) 0%, rgba(120, 101, 248, 0.14) 55%, transparent 100%);
+  pointer-events: none;
+}
+
+.kid-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .kid-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .kid-mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .kid-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 248px;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .kid-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .kid-sidebar-backdrop.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.65);
+    z-index: 35;
+  }
+
+  .kid-main-col {
+    padding: 0.85rem 1rem 2rem;
+  }
+
+  .kid-search-box {
+    max-width: 210px;
+  }
+}
+
+@media (max-width: 600px) {
+  .kid-search-box,
+  .kid-profile-meta {
+    display: none;
+  }
+
+  .kid-profile-btn {
+    padding-right: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kid-starfield,
+  .kid-shooting-star,
+  .kid-sidebar-sat,
+  .kid-astronaut-frame,
+  .kid-deco-saturn,
+  .kid-deco-galaxy {
+    animation: none !important;
+  }
+}
+
+/* =====================================================================
+   STAGE 2–5: UNIFIED KID LABS HARMONIZATION
+   Applies the exact #090F26 / #111C3A / #7865F8 / #38BDF8 / #4DE1D2 / #FFC857
+   identity across Planet Lab, Satellite Lab, Rocket Builder, Rocket Launch,
+   Solar System Playground, Learn (Space Academy), and Experiment Lab.
+   ===================================================================== */
+.kid-shell .planet-details-card,
+.kid-shell .planet-controls-card,
+.kid-shell .planet-results-card,
+.kid-shell .planet-learning-card,
+.kid-shell .planet-comparison-card,
+.kid-shell .orbit-canvas-card,
+.kid-shell .orbit-visualizer-card,
+.kid-shell .satellite-info-card,
+.kid-shell .satellite-chart-card,
+.kid-shell .rocket-preview-card,
+.kid-shell .rocket-config-card,
+.kid-shell .rocket-performance-card,
+.kid-shell .saved-rockets-card,
+.kid-shell .playground-info-card,
+.kid-shell .playground-editor-card,
+.kid-shell .playground-comparison-card,
+.kid-shell .exp-panel,
+.kid-shell .exp-card,
+.kid-shell .exp-cat-card,
+.kid-shell .learn-card {
+  background: rgba(17, 28, 58, 0.88);
+  border-color: rgba(120, 101, 248, 0.28);
+  border-radius: 20px;
+  box-shadow: 0 14px 32px rgba(3, 7, 24, 0.45);
+}
+
+.kid-shell .btn-back-home,
+.kid-shell .exp-back-btn,
+.kid-shell .learn-back-btn {
+  border-radius: 12px;
+  background: rgba(17, 28, 58, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  color: #f8fafc;
+}
+
+.kid-shell .btn-back-home:hover,
+.kid-shell .exp-back-btn:hover,
+.kid-shell .learn-back-btn:hover {
+  border-color: #7865f8;
+  background: rgba(120, 101, 248, 0.22);
+}
+
+.kid-shell .rocket-preview-svg-wrap {
+  animation: kid-float-gentle 5.5s ease-in-out infinite;
+}
+
+.kid-shell .planet-lab-title,
+.kid-shell .satellite-lab-title,
+.kid-shell .playground-title,
+.kid-shell .rocket-builder-title,
+.kid-shell .rocket-launch-title {
+  font-family: var(--kid-font-display);
+  font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kid-shell .rocket-preview-svg-wrap {
+    animation: none !important;
+  }
+}
